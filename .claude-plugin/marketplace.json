@@ -1,0 +1,23 @@
+{
+  "name": "asodock",
+  "owner": {
+    "name": "ASODock"
+  },
+  "plugins": [
+    {
+      "name": "aso-review",
+      "description": "Find App Store and Google Play keyword ranks from dated US results, flag Fastlane metadata changes and verify one public search with consent.",
+      "version": "1.1.0",
+      "source": "./",
+      "category": "development",
+      "keywords": [
+        "app-store-optimization",
+        "aso",
+        "google-play",
+        "fastlane",
+        "keyword-ranking"
+      ]
+    }
+  ],
+  "description": "ASODock skills for local keyword research and release reviews."
+}

@@ -1,0 +1,20 @@
+{
+  "name": "asodock",
+  "interface": {
+    "displayName": "ASODock"
+  },
+  "plugins": [
+    {
+      "name": "aso-review",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

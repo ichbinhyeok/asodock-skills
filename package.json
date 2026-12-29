@@ -1,0 +1,17 @@
+{
+  "name": "asodock-aso-coverage",
+  "version": "1.1.0",
+  "description": "Find App Store and Google Play keyword ranks from dated US results, flag Fastlane metadata changes and verify one public search with consent.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "aso-coverage": "./skills/aso-keyword-coverage/scripts/coverage.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "skills/aso-keyword-coverage"
+  ],
+  "repository": "github:ichbinhyeok/asodock-skills"
+}

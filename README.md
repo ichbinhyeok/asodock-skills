@@ -1,13 +1,65 @@
-# ASODock skills for ASO reports and release reviews
+# App Store and Google Play keyword ranks in a Fastlane pull request
 
-Two standalone Agent Skills for App Store and Google Play research. Install either on its own. Each folder includes a Node.js 22+ helper, local examples, instructions and its own references. No API key or preconfigured MCP required.
+Which words can you remove from an iOS subtitle without losing coverage for a search you already rank for? Check the title, subtitle and keyword field together, then attach the saved position, source and date to your review. Three ASODock Agent Skills and a local CLI work without an API key or store login.
+
+## Try one listing
+
+With Node.js 22+ and npm, run either command from any project. The first install fetches code and a dated snapshot. The checker itself reads local files.
+
+```sh
+npx --yes github:ichbinhyeok/asodock-skills#v1.1.0 --app org.isoron.uhabits
+npx --yes github:ichbinhyeok/asodock-skills#v1.1.0 --app 1499198946 --json
+```
+
+Loop Habit Tracker appeared in two of our 87 US Google Play web searches on December 29, 2026. The app was **#1 of 23** for “habit tracker” and **#3 of 19** for “goal tracker”. Add `--list tracked.txt` with one phrase per line to find which of those two you are missing. Unrelated private lines stay out of the output.
+
+[Explore 3,111 app IDs in a browser](https://asodock.com/tools/app-keyword-finder) · [Inspect the 92 apps with multiple top tens](https://asodock.com/reports/us-app-keyword-coverage) · [Create a client report](https://asodock.com/tools/aso-report-builder)
+
+The included sample covers 87 phrases per store, in the US, on one date. No match means we cannot tell. For your own recorded US positions use `--evidence saved.json`. For a current or non-US check use a specific public lookup with your approval.
+
+## Review two commits
+
+In an iOS Git checkout, substitute your listing ID and the full commit hashes. The script checks committed en-US fields with per-file default fallbacks in `fastlane/metadata`. It does not execute PR code, upload drafts or post comments.
+
+```sh
+npx --yes github:ichbinhyeok/asodock-skills#v1.1.0 --app 1499198946 --base BASE_SHA --head HEAD_SHA
+```
+
+| Real review | What happened | Result |
+| --- | --- | --- |
+| [Dime upstream #269](https://github.com/rafsoh/dimeApp/pull/269) | “spending” moved out of the keyword field and into the subtitle | Kept across the listing |
+| [Dime fork #1](https://github.com/ichbinhyeok/dimeApp/pull/1#issuecomment-8173256855) | An illustrative subtitle edit removed the last “spending” | Review the phrase “spending tracker” |
+
+Both runs use the same historical catalog observation for comparison. No change in installs or rank is inferred. [Replay both checks with exact commits](docs/fastlane-review.md) or [run an advisory check in GitHub Actions](https://github.com/ichbinhyeok/asodock-fastlane-rank-check).
+
+## Install in a coding agent
+
+**Claude Code** · Run this in Claude Code. It installs from the ASODock repository.
+
+```text
+/plugin install aso-review --marketplace ichbinhyeok/asodock-skills
+```
+
+**Codex** · Add the publisher's marketplace, then install the plugin.
+
+```sh
+codex plugin marketplace add ichbinhyeok/asodock-skills
+codex plugin add aso-review@asodock
+```
+
+**Cursor and other skills clients** · Install only the skill you need. For a read-only, live MCP connection, use the [ASODock MCP setup](https://github.com/ichbinhyeok/asodock-mcp).
+
+Try asking “Which US searches did org.isoron.uhabits appear for in the saved sample? Add the position, depth and date to my report. No live lookups.”
+
+## Individual skills
 
 | Task | Install | Example prompt |
 | --- | --- | --- |
+| [Keyword coverage](skills/aso-keyword-coverage/SKILL.md) | `npx --yes skills add ichbinhyeok/asodock-skills --skill aso-keyword-coverage` | Compare my list with searches observed for one package. |
 | [Competitor report](skills/asodock-rank-evidence/SKILL.md) | `npx --yes skills add ichbinhyeok/asodock-skills --skill asodock-rank-evidence` | Add the two observed “private calendar” positions and their listing evidence to my existing US Google Play table. Use only the saved example. |
 | [Subtitle change](skills/asodock-release-check/SKILL.md) | `npx --yes skills add ichbinhyeok/asodock-skills --skill asodock-release-check` | Review “Daily Planner” → “Daily Organizer” using the bundled example. Keep my PR review format. Which word merits a recheck after release? |
 
-Select the target agent and project in the installer. For a pinned install, clone the `v1.0.0` tag and copy the desired directory from `skills/` into your client's skills folder. Keep its contents together.
+Select the target agent and project in the installer. For a pinned install, clone the `v1.1.0` tag and copy the desired directory from `skills/` into your client's skills folder. Keep its contents together.
 
 ## Try local evidence first
 

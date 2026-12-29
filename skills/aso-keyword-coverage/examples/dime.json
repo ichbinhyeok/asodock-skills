@@ -1,0 +1,19 @@
+{
+  "store": "ios",
+  "id": "1635280255",
+  "country": "US",
+  "reference": "https://github.com/ichbinhyeok/dimeApp/pull/1#issuecomment-8173256855",
+  "observations": [
+    {
+      "store": "ios",
+      "id": "1635280255",
+      "country": "US",
+      "keyword": "spending tracker",
+      "rank": 73,
+      "observedDepth": 192,
+      "source": "iTunes Search (direct)",
+      "checkedAt": "2026-12-29T03:40:39.597Z",
+      "dataStatus": "observed"
+    }
+  ]
+}
