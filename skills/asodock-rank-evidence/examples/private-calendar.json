@@ -1,0 +1,29 @@
+{
+  "id": "org.fossify.calendar",
+  "store": "android",
+  "country": "US",
+  "appUrl": "https://play.google.com/store/apps/details?id=org.fossify.calendar",
+  "observations": [
+    {
+      "keyword": "private calendar",
+      "dataStatus": "observed",
+      "rank": 15,
+      "source": "Google Play web",
+      "checkedAt": "2026-12-28T17:09:26.81Z",
+      "observedDepth": 29,
+      "searchUrl": "https://play.google.com/store/search?q=private+calendar&c=apps&hl=en&gl=US",
+      "productComparison": {
+        "status": "matched",
+        "app": {
+          "appUrl": "https://play.google.com/store/apps/details?id=me.proton.android.calendar",
+          "title": "Proton Calendar: Secure Events",
+          "rank": 1
+        },
+        "evidence": {
+          "targetExcerpt": "Fossify Calendar Securely plan, schedule, and set reminders with our private calendar app.",
+          "competitorExcerpt": "Proton Calendar: Secure Events Private calendar: Reminders, schedule planner, calendar widget, time-management"
+        }
+      }
+    }
+  ]
+}

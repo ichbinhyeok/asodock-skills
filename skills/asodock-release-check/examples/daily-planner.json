@@ -1,0 +1,57 @@
+{
+  "store": "ios",
+  "id": "1499198946",
+  "country": "US",
+  "appUrl": "https://apps.apple.com/us/app/id1499198946",
+  "observations": [
+    {
+      "store": "ios",
+      "id": "1499198946",
+      "country": "US",
+      "appUrl": "https://apps.apple.com/us/app/id1499198946",
+      "keyword": "daily planner",
+      "basis": "live",
+      "rank": 1,
+      "source": "Apple App Store web",
+      "dataStatus": "observed",
+      "observedDepth": 10,
+      "requestedDepth": null,
+      "checkedAt": "2026-12-29T04:46:34.370Z",
+      "featuredCardObserved": null,
+      "locale": null,
+      "depthInfo": {
+        "basis": "public-storefront-page",
+        "pageCandidates": 10,
+        "recognizedOrganic": 10,
+        "capturedOrganic": 10,
+        "captureLimit": null
+      },
+      "pageLanguage": {
+        "requested": null,
+        "reported": "en-US",
+        "state": "reported"
+      },
+      "searchUrl": "https://apps.apple.com/us/iphone/search?term=daily+planner",
+      "title": "Structured: Daily Planner Todo",
+      "leader": "Structured: Daily Planner Todo",
+      "comparisonCandidate": {
+        "appUrl": "https://apps.apple.com/us/app/id1438388363",
+        "title": "Habit Tracker",
+        "rank": 2
+      },
+      "productComparison": {
+        "status": "matched",
+        "app": {
+          "appUrl": "https://apps.apple.com/us/app/id1438388363",
+          "title": "Habit Tracker",
+          "rank": 2
+        },
+        "evidence": {
+          "targetExcerpt": "Structured: Daily Planner Todo",
+          "competitorExcerpt": "Habit Tracker: A simple daily planner to schedule and track your routine, making it easy to build lasting habits"
+        }
+      }
+    }
+  ],
+  "retryAfterSeconds": 0
+}

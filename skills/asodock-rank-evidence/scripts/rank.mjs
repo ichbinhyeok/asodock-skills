@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+import { readFile } from 'node:fs/promises';
+import { realpathSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+const help = `ASODock • public storefront evidence
+
+  asodock compare APP_URL COUNTRY "exact phrase" --allow-public [--json] [--link]
+  asodock search ios|android COUNTRY "exact phrase" --allow-public [--json]
+  asodock format saved.json [--link]
+  asodock diff baseline.json later.json
+
+Only compare and search send a request. Approve sending the public listing (or store),
+country and query to asodock.com with --allow-public. No API key. No automatic retries.
+--json prints the original response. --link puts the query and app in a browser URL.
+Format and diff read saved responses locally. Use separate files for separate observations.`;
+const fail = message => { throw new Error(message); };
+const assert = (ok, why) => { if (!ok) fail(why); };
+const text = value => String(value ?? '').replace(/[\p{Cc}\p{Cf}]/gu, ' ')
+  .replace(/[\\`*_~\[\]|#]/g, c => '\\' + c).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const countryOk = country => typeof country === 'string' && /^[A-Z]{2}$/.test(country);
+const phraseOk = s => typeof s === 'string' && s && s.length <= 80 && s === s.trim() && !/[\p{Cc}]/u.test(s);
+const validRank = (n, depth) => Number.isInteger(n) && n > 0 && n <= depth;
+const normalize = s => s.normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
+
+function listing(value, country) {
+  if (typeof value !== 'string' || value.length > 1200 || !countryOk(country)) return;
+  const url = URL.parse(value);
+  if (!url || url.username || url.password || url.protocol !== 'https:') return;
+  if (url.host === 'apps.apple.com') {
+    const id = /^\/(?:[a-z]{2}\/)?app\/(?:[^/]+\/)?id(\d+)\/?$/i.exec(url.pathname)?.[1];
+    if (id) return { store:'ios', id, appUrl:'https://apps.apple.com/' + country.toLowerCase() + '/app/id' + id };
+  }
+  if (url.host === 'play.google.com' && url.pathname === '/store/apps/details') {
+    const ids = url.searchParams.getAll('id');
+    if (ids.length === 1 && /^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/i.test(ids[0]))
+      return { store:'android', id:ids[0], appUrl:'https://play.google.com/store/apps/details?id=' + ids[0] + '&gl=' + country };
+  }
+}
+
+function checkResponse(data, expected) {
+  const { store, country, id, observations } = data ?? {};
+  assert(countryOk(country) && ['ios','android'].includes(store), 'Unrecognized store or market.');
+  const search = Array.isArray(data.leaders);
+  const r = search ? data : observations?.[0];
+  assert(search ? id == null : Array.isArray(observations) && observations.length === 1, 'Expected a single observation.');
+  assert(phraseOk(r?.keyword), 'Missing exact query.');
+  if (expected) assert(expected.store === store && expected.country === country && expected.id === id &&
+    normalize(r.keyword) === normalize(expected.keyword), 'Response scope differs from the requested search.');
+  for (const key of ['store','country','id']) assert(r[key] == null || r[key] === data[key], 'Inconsistent scope.');
+  const app = search ? null : listing(data.appUrl ?? r.appUrl ?? (store === 'ios' ?
+    'https://apps.apple.com/app/id' + id : 'https://play.google.com/store/apps/details?id=' + id), country);
+  assert(search || (app?.store === store && app.id === id), 'App ID mismatch.');
+  const depth = r.observedDepth;
+  const outside = r.dataStatus === 'outside-observed-range';
+  const recorded = search ? r.leaders.every(row => validRank(row.rank, depth)) :
+    outside ? r.rank == null : r.dataStatus === 'observed' && validRank(r.rank,depth);
+  assert(recorded && !['failed','deferred','missing'].includes(r.dataStatus) &&
+    typeof r.source === 'string' && r.source.trim() && typeof r.checkedAt === 'string' &&
+    Number.isFinite(Date.parse(r.checkedAt)) && Number.isInteger(depth) && depth > 0,
+    'Incomplete observation (' + text(r.dataStatus ?? 'unknown') + '). No rank claim. ' + retryHint(data.retryAfterSeconds ?? r.retryAfterSeconds));
+  return { store, country, app, r, search, outside };
+}
+
+function retryHint(seconds) {
+  return Number.isSafeInteger(Number(seconds)) && Number(seconds)>0 ? 'Retry after ' + seconds + ' seconds.' : '';
+}
+
+function report(view, flags, saved) {
+  const { r, country, store, app, outside, search } = view;
+  const result = [
+    '### ' + (store === 'ios' ? 'App Store' : 'Google Play') + ' · ' + country + ' · ' + text(r.keyword), '',
+    text(r.source) + ' · ' + text(r.checkedAt) + ' · ' + r.observedDepth + ' results' +
+      (saved ? ' · saved observation' : '') + (r.basis ? ' · capture method ' + text(r.basis) : ''), ''
+  ];
+  if (search) {
+    for (const row of r.leaders) result.push('- #' + row.rank + ' ' + text(row.title));
+    result.push('', 'These are organic search results. Product similarity and query volume are unverified.');
+    return result.join('\n');
+  }
+  result.push('- <' + app.appUrl + '> · ' + (outside ? 'Outside the observed results' : '#' + r.rank));
+  const p = r.productComparison, rival = listing(p?.app?.appUrl, country);
+  if (p?.status === 'matched' && rival?.store === store && rival.id !== app.id && validRank(p.app.rank,r.observedDepth)
+    && [p.evidence?.targetExcerpt,p.evidence?.competitorExcerpt].every(x => typeof x === 'string' && x.trim())) {
+    result.push('- Same-use comparison · #' + p.app.rank + ' ' + text(p.app.title) + ' <' + rival.appUrl + '>',
+      '  - Target listing · ' + text(p.evidence.targetExcerpt), '  - Comparison listing · ' + text(p.evidence.competitorExcerpt));
+  } else result.push('- No same-use match confirmed in this observation.');
+  if (flags.has('--link')) {
+    const base = store === 'ios' ? 'app-store' : 'google-play';
+    const sample = ['org.fossify.calendar','1499198946','com.oristats.habitbull','org.isoron.uhabits'].includes(app.id);
+    const params = new URLSearchParams({app:app.appUrl,country,keyword:r.keyword,
+      utm_source:'github',utm_medium:'cli',utm_campaign:'rank_review',...(sample ? {sample:'1'} : {})});
+    result.push('', '[Review this search in ASODock](https://asodock.com/tools/' + base + '-keyword-rank-checker?' + params + ')');
+  }
+  return result.join('\n');
+}
+
+async function saved(path) {
+  const raw = await readFile(path,'utf8');
+  try { return JSON.parse(raw.replace(/^\uFEFF/u,'')); }
+  catch { fail('Expected UTF-8 JSON. Use --json to save a response.'); }
+}
+
+function compare(before, after) {
+  assert(before.app && after.app, 'A change review needs two app observations.');
+  const a = before.r, b = after.r;
+  assert(before.store === after.store && before.country === after.country && before.app.id === after.app.id &&
+    normalize(a.keyword) === normalize(b.keyword) && a.source === b.source && a.locale === b.locale &&
+    a.pageLanguage?.reported === b.pageLanguage?.reported && a.pageLanguage?.requested === b.pageLanguage?.requested,
+    'Different app, market, query, language or source. Keep these results separate.');
+  assert(Date.parse(a.checkedAt) < Date.parse(b.checkedAt), 'Use a later observation. A repeated cache entry is not a new check.');
+  const delta = a.rank - b.rank;
+  const change = before.outside || after.outside ? 'Outside at least one observed result set. No numeric change.' :
+    delta === 0 ? 'Same observed position.' : (delta > 0 ? 'Up ' : 'Down ') + Math.abs(delta) + ' positions.';
+  return [report(before,new Set(),true), report(after,new Set(),true),
+    change + ' These observations cannot establish what caused a change.'].join('\n\n');
+}
+
+export async function run(args, request = fetch) {
+  if (!args.length || ['-h','--help'].includes(args[0])) return help;
+  const [command,...rest] = args;
+  if (command === 'diff' && rest.length === 2) return compare(checkResponse(await saved(rest[0])), checkResponse(await saved(rest[1])));
+  const local = command === 'format', search = command === 'search';
+  assert(local || search || command === 'compare', help);
+  const flags = new Set(rest.slice(local ? 1 : 3));
+  assert([...flags].every(f => (!local && ['--allow-public','--json'].includes(f)) || (!search && f === '--link')) &&
+    !(flags.has('--link') && flags.has('--json')),help);
+  if (local) return report(checkResponse(await saved(rest[0])),flags,true);
+  const [subject, market, keyword] = rest;
+  const country = market?.toUpperCase();
+  assert(countryOk(country) && phraseOk(keyword), 'Supply a two-letter country and one trimmed phrase of 1–80 characters.');
+  assert(flags.has('--allow-public'),'Review the public listing, country and exact phrase. Add --allow-public to share them with ASODock.');
+  const app = search ? { store:subject } : listing(subject,country);
+  assert(['ios','android'].includes(app?.store),'Expected a public listing URL or search store ios/android.');
+  const body = search ? {store:subject,country,keyword} : {appUrl:app.appUrl,country,keywords:[keyword],includeProductFit:true};
+  const response = await request('https://asodock.com/api/v1/public/' + (search ? 'keyword' : 'ranks'),{
+    method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30_000),redirect:'error'
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) fail('Lookup unavailable. HTTP ' + response.status + '. ' + retryHint(response.headers.get('retry-after') ?? data?.retryAfterSeconds));
+  const view = checkResponse(data,{...app,country,keyword});
+  return flags.has('--json') ? JSON.stringify(data,null,2) : report(view,flags,false);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  try { console.log(await run(process.argv.slice(2))); }
+  catch (error) {
+    console.error('ASODock · ' + error.message);
+    process.exitCode = 2;
+  }
+}
