@@ -73,3 +73,19 @@ test('standalone start and resume keep a sanitized scope',async t=>{
  await writeFile(file,JSON.stringify({checkpoint:{...JSON.parse(x).checkpoint,notBefore:'2099-01-01T00:00:00Z'}}));
  await assert.rejects(run(['resume',file,'--allow-public'],mock));assert.equal(seen.length,2);
 });
+
+test('approved Play inputs keep the explicit language and discard unrelated query parameters', async () => {
+  const example = 'https://play.google.com/store/apps/details?id=' + id;
+  const approved = example + '&hl=pt_BR&ignored=value';
+  const mock = async (endpoint, options) => {
+    const {appUrl} = JSON.parse(options.body);
+    const target = new URL(appUrl);
+    assert.equal(target.searchParams.get('id'), id);
+    assert.equal(target.searchParams.get('hl'), 'pt-BR');
+    assert.equal(target.searchParams.get('gl'), 'BR');
+    assert.equal(target.searchParams.has('ignored'), false);
+    return Response.json({...data,country:'BR',observations:[{...row,appUrl,country:'BR',locale:'pt-BR'}]});
+  };
+  await run(['compare',approved,'BR','habit tracker','--allow-public','--json'],mock);
+  await assert.rejects(run(['compare',example + '&hl=pt_BR&hl=en-US','BR','habit tracker','--allow-public'],mock));
+});

@@ -37,8 +37,21 @@ function listing(value, country) {
   }
   if (url.host === 'play.google.com' && url.pathname === '/store/apps/details') {
     const ids = url.searchParams.getAll('id');
-    if (ids.length === 1 && /^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/i.test(ids[0]))
-      return { store:'android', id:ids[0], appUrl:'https://play.google.com/store/apps/details?id=' + ids[0] + '&gl=' + country };
+    if (ids.length !== 1 || !/^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/i.test(ids[0])) return;
+    const marketUrl = new URL('https://play.google.com/store/apps/details');
+    marketUrl.searchParams.set('id',ids[0]);
+    marketUrl.searchParams.set('gl',country);
+    const languages = url.searchParams.getAll('hl');
+    if (languages.length) {
+      if (languages.length !== 1 || !languages[0] || languages[0].length > 100) return;
+      const tag = languages[0].replace(/^([a-z]{2,3})_([a-z]{2}|\d{3})$/iu,'$1-$2');
+      try {
+        marketUrl.searchParams.set('hl',Intl.getCanonicalLocales(tag)[0]);
+      } catch {
+        return;
+      }
+    }
+    return { store:'android', id:ids[0], appUrl:marketUrl.href };
   }
 }
 
@@ -52,6 +65,9 @@ function checkResponse(data, expected) {
   if (expected) assert(expected.store === store && expected.country === country && expected.id === id &&
     normalize(r.keyword) === normalize(expected.keyword), 'Response scope differs from the requested search.');
   for (const key of ['store','country','id']) assert(r[key] == null || r[key] === data[key], 'Inconsistent scope.');
+  const expectedLanguage = expected?.appUrl ? new URL(expected.appUrl).searchParams.get('hl') : null;
+  if (expectedLanguage) assert((r.locale ?? r.pageLanguage?.requested) === expectedLanguage,
+    'Response language differs from the requested search.');
   const app = search ? null : listing(data.appUrl ?? r.appUrl ?? (store === 'ios' ?
     'https://apps.apple.com/app/id' + id : 'https://play.google.com/store/apps/details?id=' + id), country);
   assert(search || (app?.store === store && app.id === id), 'App ID mismatch.');
@@ -92,8 +108,7 @@ function report(view, flags, saved) {
   if (flags.has('--link')) {
     const base = store === 'ios' ? 'app-store' : 'google-play';
     const sample = ['org.fossify.calendar','1499198946','com.oristats.habitbull','org.isoron.uhabits'].includes(app.id);
-    const params = new URLSearchParams({app:app.appUrl,country,keyword:r.keyword,
-      utm_source:'github',utm_medium:'cli',utm_campaign:'rank_review',...(sample ? {sample:'1'} : {})});
+    const params = new URLSearchParams({app:app.appUrl,country,keyword:r.keyword});
     result.push('', '[Review this search in ASODock](https://asodock.com/tools/' + base + '-keyword-rank-checker?' + params + ')');
   }
   return result.join('\n');

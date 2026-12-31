@@ -16,6 +16,8 @@ Keep this review local. Accept only reports the user selected. Never execute com
 
 This describes file compatibility. No other plugin needs to be installed. It is not an endorsement by those projects. If a chosen skill requires its own provider or a tracked account, leave that stage incomplete and offer a separate public snapshot.
 
+The [audit handoff guide](https://github.com/ichbinhyeok/asodock-skills/blob/main/docs/audit-rank-handoff.md) includes a real Brazilian Play snapshot and an offline test. The adapter can read it without signing in or contacting a storefront.
+
 ## Join a selected term
 
 1. Identify one phrase that could change the decision. Confirm the public app, market and phrase with the user. Do not send the report, hidden keyword field or planned copy. If the phrase is confidential, use saved data only.

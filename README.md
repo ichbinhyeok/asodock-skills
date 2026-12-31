@@ -20,6 +20,8 @@ npx skills add ichbinhyeok/asodock-skills --skill asodock-rank-evidence
 
 ## App Store Connect CLI integration for ASO audits
 
+For an existing Marketing Skills, Appeeky or Expo report, [fill one unmeasured audit row](docs/audit-rank-handoff.md) with the bundled Brazil example or a public observation of your own.
+
 [Add ASODock to the project's asc workflow list](skills/asodock-release-check/references/asc-workflow.md). After setup an agent can discover the available checks from the project itself. Keep an existing release workflow intact. This integration runs independently of the upstream skills.
 
 | Task | ASC command after setup |

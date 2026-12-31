@@ -1,0 +1,21 @@
+{
+  "store": "android",
+  "country": "BR",
+  "id": "com.caiodeiro.calcclt",
+  "observations": [
+    {
+      "store": "android",
+      "country": "BR",
+      "id": "com.caiodeiro.calcclt",
+      "appUrl": "https://play.google.com/store/apps/details?id=com.caiodeiro.calcclt&hl=pt-BR",
+      "keyword": "calculadora de rescisão",
+      "rank": 23,
+      "observedDepth": 30,
+      "checkedAt": "2026-12-31T16:27:08.531Z",
+      "source": "Google Play web · pt-BR",
+      "dataStatus": "observed",
+      "locale": "pt-BR",
+      "basis": "historical"
+    }
+  ]
+}

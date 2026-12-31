@@ -5,7 +5,7 @@ description: "Check App Store Connect CLI metadata, an asc-aso-audit report, an 
 
 # Review one listing change
 
-For a project using App Store Connect CLI, check for existing ASODock entries with `asc workflow list`. See the [ASC workflow guide](references/asc-workflow.md) for optional project setup and local audit commands. Ask before installing files. Read the workflow and its hooks before executing anything. Keep public requests separate from offline checks.
+If using App Store Connect CLI, read [the local ASC workflow reference](references/asc-workflow.md). Review the selected workflow and hooks before running it. Keep public requests separate from offline checks.
 
 1. Read the current and proposed metadata locally. For iOS, combine title, subtitle and keyword field before calling a word missing. If a field is unknown, state what remains to verify. Distinguish a missing exact phrase from a lost word. For a copy-only task, finish here. Never transmit a draft.
 2. Choose one protected phrase the user actually cares about. Record public listing URL, storefront country and exact query. Reuse any matching, dated observation the user supplied. See [the release note example](references/release-review.md).
@@ -26,10 +26,10 @@ Offline example with no API key or network request
 
 ## Check a local export or ASC dry run
 
-Read [the private file workflow](references/import.md). For a release-notes-only edit skip keyword checks. Use the following offline examples first. Never use a customer report or draft as a remote tool argument. Only send the approved public listing, market and selected terms. Keep the external baseline separate from a new web observation.
+Use [the private file workflow](references/import.md) for a metadata export, or the approved public app and selected phrase for a rank check. Keep the private metadata local and label the source of any saved result.
 
     node scripts/release.mjs sample astro
     node scripts/release.mjs sample applyra
     node scripts/release.mjs scripts/examples/applyra.csv scripts/examples/applyra.json --asc scripts/examples/asc-diff.json
 
-Before applying an `asc metadata keywords diff`, replace the three files with the selected private inputs and stop after the review. Only when resuming a user-requested raw app-link checkpoint from `rank.mjs start`, wait until `resume.notBefore` and renew permission before `node scripts/rank.mjs resume PREVIOUS.json --allow-public`.
+For an existing audit, [format a saved rank and add it to the chosen report](https://github.com/ichbinhyeok/asodock-skills/blob/main/skills/asodock-rank-evidence/references/other-skills.md). Choose a new check only if the existing evidence cannot answer the user's question.

@@ -126,12 +126,25 @@ function summarize(o,app,country,q,kind){
     (!o.appUrl||scopedLink(o.appUrl,app,country)),'Wrong observation scope.');
   const row={kind,keyword:q,state:o.dataStatus,...(['memory-cache','shared-cache'].includes(o.basis)?{cached:true}:{})};
   if(['failed','deferred','missing'].includes(row.state))return row;
-  check(['observed','outside-observed-range'].includes(row.state)&&o.source===src&&
+  const observationLanguage = o.locale ?? o.pageLanguage?.requested;
+  let playLanguageSource;
+  if (app.store === 'android' && typeof observationLanguage === 'string') {
+    try {
+      playLanguageSource = Intl.getCanonicalLocales(observationLanguage)[0];
+    } catch {
+      throw new Error('Invalid observation language.');
+    }
+  }
+  const sourceMatches = o.source === src ||
+    (playLanguageSource && o.source === 'Google Play web · ' + playLanguageSource);
+  const requestedLanguage = new URL(app.appUrl).searchParams.get('hl');
+  check(!requestedLanguage || requestedLanguage === playLanguageSource,'Wrong observation language.');
+  check(['observed','outside-observed-range'].includes(row.state)&&sourceMatches&&
     Number.isSafeInteger(o.observedDepth)&&o.observedDepth>0&&typeof o.checkedAt==='string'&&
     Number.isFinite(Date.parse(o.checkedAt))&&/(?:Z|[+-]\d\d:\d\d)$/.test(o.checkedAt),'Missing source, depth or time.');
   const valid=n=>Number.isSafeInteger(n)&&n>0&&n<=o.observedDepth;
   check(row.state==='observed'?valid(o.rank):o.rank==null,'Invalid position.');
-  Object.assign(row,{source:src,time:new Date(o.checkedAt).toISOString(),depth:o.observedDepth,rank:o.rank??null});
+  Object.assign(row,{source:o.source,time:new Date(o.checkedAt).toISOString(),depth:o.observedDepth,rank:o.rank??null});
   const p=o.productComparison;
   if(p?.status==='matched'){
     const rival=listing(p.app?.appUrl,country);
