@@ -5,13 +5,17 @@ import { pathToFileURL } from 'node:url';
 
 const help = `ASODock • public storefront evidence
 
+  asodock start APP_URL [COUNTRY] --allow-public [--wait]
+  asodock resume PREVIOUS.json --allow-public [--wait]
+
   asodock compare APP_URL COUNTRY "exact phrase" --allow-public [--json] [--link]
   asodock search ios|android COUNTRY "exact phrase" --allow-public [--json]
   asodock format saved.json [--link]
   asodock diff baseline.json later.json
 
-Only compare and search send a request. Approve sending the public listing (or store),
-country and query to asodock.com with --allow-public. No API key. No automatic retries.
+Start, resume, compare and search send a request. Approve sending the public listing
+or store, country and query to asodock.com with --allow-public. Start checks one
+inferred phrase. Only --wait permits automatic retries. No API key.
 --json prints the original response. --link puts the query and app in a browser URL.
 Format and diff read saved responses locally. Use separate files for separate observations.`;
 const fail = message => { throw new Error(message); };
@@ -116,9 +120,62 @@ function compare(before, after) {
     change + ' These observations cannot establish what caused a change.'].join('\n\n');
 }
 
+export { listing };
+async function linkCheck(command, rest, request) {
+  const flags=rest.filter(x=>x.startsWith('--'));
+  const [subject,market,...extra]=rest.filter(x=>!x.startsWith('--'));
+  assert(flags.includes('--allow-public') && flags.every(x=>['--allow-public','--wait'].includes(x)),
+    'Approve the public listing and its search with --allow-public.');
+  assert(subject && !extra.length && (command==='start'||!market),help);
+  const scope=command==='resume'?(await saved(subject)).checkpoint:null;
+  if(command==='resume')assert(scope?.version===1 && (scope.keyword===undefined||phraseOk(scope.keyword)),'Use a checkpoint from start or resume.');
+  const url=URL.parse(scope?scope.appUrl:subject);
+  const country=(scope?scope.country:market??(url?.hostname==='apps.apple.com'?url.pathname.match(/^\/([a-z]{2})\/app\//i)?.[1]:url?.searchParams.get('gl'))??'US')?.toUpperCase();
+  const app=listing(url?.href,country);
+  assert(app,'Use a public app link and supported country.');
+  let keyword=scope?.keyword, notBefore=scope?.notBefore;
+  let continuation=scope?(notBefore?'retry':'recheck'):undefined;
+  if(scope && !notBefore)assert(keyword,'Supply an exact phrase with compare.');
+  for(let attempt=0;attempt<3;attempt++){
+    if(notBefore) {
+      const delay=Date.parse(notBefore)-Date.now();
+      assert(Number.isFinite(delay),'Invalid checkpoint time.');
+      if(delay>0){
+        assert(flags.includes('--wait') && delay<=240000,'Retry no earlier than '+notBefore+'. Keep your checkpoint.');
+        await new Promise(resolve=>setTimeout(resolve,delay));
+      }
+    }
+    const input={appUrl:app.appUrl,country,keyword,continuation};
+    const response=await request('https://asodock.com/mcp/public',{method:'POST',redirect:'error',
+      headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream','User-Agent':'ASODock-Skills/1.3.0'},
+      body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'compare_public_keyword_ranks',arguments:input}}),
+      signal:AbortSignal.timeout(45000)});
+    const rpc=await response.json().catch(()=>null);
+    const data=rpc?.result?.structuredContent;
+    assert(response.ok && rpc?.id===1 && rpc.jsonrpc==='2.0' && data,'No usable response. Keep the prior file.');
+    const row=data.observations?.[0],seed=data.discovery?.candidates?.[0];
+    if(!keyword && seed) {
+      assert(seed.evidence && ['title','description','extra'].includes(seed.field) && phraseOk(seed.keyword),'Missing listing evidence.');
+      keyword=normalize(seed.keyword);
+    }
+    if(data.store||row)assert(data.store===app.store && data.id===app.id && data.country===country,'Listing scope mismatch.');
+    if(row)assert(phraseOk(row.keyword) && normalize(row.keyword)===keyword && data.observations.length===1,'Phrase mismatch.');
+    if(row?.dataStatus==='observed')assert(row.source && Number.isFinite(Date.parse(row.checkedAt)) &&
+      Number.isSafeInteger(row.observedDepth) && validRank(row.rank,row.observedDepth),'Invalid rank evidence.');
+    notBefore=data.resume?.notBefore;
+    if(notBefore)assert(Number.isFinite(Date.parse(notBefore)),'Invalid retry time.');
+    assert(row || notBefore || data.status==='needs-keyword',data.error||'No observation was returned.');
+    const checkpoint={version:1,appUrl:app.appUrl,country,keyword,notBefore};
+    if(!flags.includes('--wait') || !notBefore || attempt===2 || Date.parse(notBefore)-Date.now()>240000)
+      return JSON.stringify({...data,checkpoint},null,2);
+    continuation='retry';
+  }
+}
+
 export async function run(args, request = fetch) {
   if (!args.length || ['-h','--help'].includes(args[0])) return help;
   const [command,...rest] = args;
+  if (command === 'start' || command === 'resume') return linkCheck(command,rest,request);
   if (command === 'diff' && rest.length === 2) return compare(checkResponse(await saved(rest[0])), checkResponse(await saved(rest[1])));
   const local = command === 'format', search = command === 'search';
   assert(local || search || command === 'compare', help);
@@ -143,7 +200,13 @@ export async function run(args, request = fetch) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
-  try { console.log(await run(process.argv.slice(2))); }
+  try {
+    const output=await run(process.argv.slice(2));
+    if (['start','resume'].includes(process.argv[2]) &&
+        !['observed','outside-observed-range'].includes(JSON.parse(output).observations?.[0]?.dataStatus))
+      process.exitCode=2;
+    console.log(output);
+  }
   catch (error) {
     console.error('ASODock · ' + error.message);
     process.exitCode = 2;

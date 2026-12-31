@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "asodock": {
+      "type": "http",
+      "url": "https://asodock.com/mcp/public"
+    }
+  }
+}

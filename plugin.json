@@ -1,5 +1,46 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "aso-review",
-  "description": "Find App Store and Google Play keyword ranks from dated US results, flag Fastlane metadata changes and verify one public search with consent.",
-  "version": "1.1.0"
+  "version": "1.3.0",
+  "description": "Check App Store and Google Play keyword positions, compare a rival in the same search and review proposed listing changes against dated evidence.",
+  "homepage": "https://asodock.com/aso-mcp",
+  "author": {
+    "name": "ASODock",
+    "url": "https://asodock.com"
+  },
+  "repository": "https://github.com/ichbinhyeok/asodock-skills",
+  "keywords": [
+    "aso",
+    "app-store",
+    "google-play",
+    "keyword-ranking",
+    "fastlane"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "ASODock",
+        "shortDescription": "Check app keyword ranks",
+        "longDescription": "Start with a public App Store or Google Play link, check a phrase in a selected country and compare an app serving the same purpose. See the source, time and search depth. Compare stored coverage and localized search results where available. A pending lookup stays unconfirmed. Public searches send the listing or app ID, country and search term to ASODock. No account is required.",
+        "developerName": "ASODock",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Compare app keyword rankings",
+          "Check stored search coverage",
+          "Compare localized search results"
+        ],
+        "websiteURL": "https://asodock.com/aso-mcp",
+        "supportURL": "https://asodock.com/support",
+        "privacyPolicyURL": "https://asodock.com/privacy",
+        "termsOfServiceURL": "https://asodock.com/terms",
+        "defaultPrompt": [
+          "Check one keyword for my public app link and compare a rival in the same search.",
+          "Which phrases did my app appear for in the saved US sample?",
+          "Compare English and local searches for a habit tracker in Japan."
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
 }

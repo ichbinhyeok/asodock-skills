@@ -1,5 +1,23 @@
 # App Store and Google Play keyword ranks in a Fastlane pull request
 
+## Add positions to an ASO report you already have
+
+Keep the original scores and recommendations. Add dated storefront evidence for a term you are about to remove. [Supported report formats and field checks](skills/asodock-rank-evidence/references/other-skills.md) include Marketing Skills, Appeeky, ASC CLI, ASOscan, Woody AI and keyword analyzer exports. These are independent file adapters.
+
+Install the combined plugin with the Codex or Claude Code instructions below to connect the public read-only server. Or install just the standalone skill with `npx skills add ichbinhyeok/asodock-skills --skill asodock-rank-evidence`. Node.js 22.12+ can perform the same first lookup from an app link without a connected server.
+
+> Check one phrase from this public app link. Add the observed position, date, depth and a same-use competitor to my existing audit. Keep the draft local. If the store is busy, save the retry time.
+
+From the repository root, try a saved observation without a network request:
+
+```sh
+cd skills/asodock-rank-evidence
+node scripts/evidence.mjs join 'https://play.google.com/store/apps/details?id=org.isoron.uhabits' US examples/audit.md examples/loop.json
+node scripts/evidence.mjs guard 'https://play.google.com/store/apps/details?id=org.isoron.uhabits' US examples/before.json examples/after.json examples/loop.json
+```
+
+The inputs are a sample report, fictional edits and a dated public search. For a new approved lookup run `node scripts/rank.mjs start APP_URL US --allow-public > first.json`. Save stdout as UTF-8. A pending result can be resumed with `node scripts/rank.mjs resume first.json --allow-public > later.json`. Only the public listing and search parameters go to the hosted server. Report matching and wording checks run offline.
+
 Which words can you remove from an iOS subtitle without losing coverage for a search you already rank for? Check the title, subtitle and keyword field together, then attach the saved position, source and date to your review. Three ASODock Agent Skills and a local CLI work without an API key or store login.
 
 ## Try one listing
@@ -7,8 +25,8 @@ Which words can you remove from an iOS subtitle without losing coverage for a se
 With Node.js 22+ and npm, run either command from any project. The first install fetches code and a dated snapshot. The checker itself reads local files.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-skills#v1.1.0 --app org.isoron.uhabits
-npx --yes github:ichbinhyeok/asodock-skills#v1.1.0 --app 1499198946 --json
+npx --yes github:ichbinhyeok/asodock-skills#v1.3.0 --app org.isoron.uhabits
+npx --yes github:ichbinhyeok/asodock-skills#v1.3.0 --app 1499198946 --json
 ```
 
 Loop Habit Tracker appeared in two of our 87 US Google Play web searches on December 29, 2026. The app was **#1 of 23** for “habit tracker” and **#3 of 19** for “goal tracker”. Add `--list tracked.txt` with one phrase per line to find which of those two you are missing. Unrelated private lines stay out of the output.
@@ -22,7 +40,7 @@ The included sample covers 87 phrases per store, in the US, on one date. No matc
 In an iOS Git checkout, substitute your listing ID and the full commit hashes. The script checks committed en-US fields with per-file default fallbacks in `fastlane/metadata`. It does not execute PR code, upload drafts or post comments.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-skills#v1.1.0 --app 1499198946 --base BASE_SHA --head HEAD_SHA
+npx --yes github:ichbinhyeok/asodock-skills#v1.3.0 --app 1499198946 --base BASE_SHA --head HEAD_SHA
 ```
 
 | Real review | What happened | Result |

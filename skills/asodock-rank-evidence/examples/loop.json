@@ -1,0 +1,31 @@
+{
+  "store": "android",
+  "country": "US",
+  "id": "org.isoron.uhabits",
+  "observations": [
+    {
+      "id": "org.isoron.uhabits",
+      "country": "US",
+      "store": "android",
+      "appUrl": "https://play.google.com/store/apps/details?id=org.isoron.uhabits",
+      "keyword": "habit tracker",
+      "basis": "live",
+      "rank": 1,
+      "dataStatus": "observed",
+      "observedDepth": 23,
+      "checkedAt": "2026-12-31T12:56:38.150Z",
+      "source": "Google Play web",
+      "productComparison": {
+        "status": "matched",
+        "app": {
+          "appUrl": "https://play.google.com/store/apps/details?id=habittracker.todolist.tickit.daily.planner",
+          "rank": 2
+        },
+        "evidence": {
+          "targetExcerpt": "Loop helps you create and maintain good habits, allowing you to achieve your long-term goals",
+          "competitorExcerpt": "Besides regular habits, you can also plan a monthly or annual long-term habit or manage your one-time to-do list"
+        }
+      }
+    }
+  ]
+}
