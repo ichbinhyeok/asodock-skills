@@ -17,7 +17,7 @@ const help = `ASODock • public storefront evidence
 Start, resume, compare and search send a request. Approve sending the public listing
 or store, country and query to asodock.com with --allow-public. Start checks one
 inferred phrase. Only --wait permits automatic retries. No API key.
---json prints the original response. --link puts the query and app in a browser URL.
+--json explicitly includes external listing text. Keep raw JSON out of prompts. --link puts the query and app in a browser URL.
 Format and diff read saved responses locally. Use separate files for separate observations.`;
 const fail = message => { throw new Error(message); };
 const assert = (ok, why) => { if (!ok) fail(why); };
@@ -95,7 +95,11 @@ function report(view, flags, saved) {
       (saved ? ' · saved observation' : '') + (r.basis ? ' · capture method ' + text(r.basis) : ''), ''
   ];
   if (search) {
-    for (const row of r.leaders) result.push('- #' + row.rank + ' ' + text(row.title) + (row.id?' · '+text(row.id):''));
+    for (const row of r.leaders) {
+      const id = String(row.id ?? '');
+      const safe = store === 'ios' ? /^\d+$/.test(id) : /^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/i.test(id);
+      result.push('- #' + row.rank + (safe ? ' · ' + text(id) : ''));
+    }
     result.push('', 'These are organic search results. Product similarity and query volume are unverified.');
     return result.join('\n');
   }
@@ -103,9 +107,13 @@ function report(view, flags, saved) {
   const p = r.productComparison, rival = listing(p?.app?.appUrl, country);
   if (p?.status === 'matched' && rival?.store === store && rival.id !== app.id && validRank(p.app.rank,r.observedDepth)
     && [p.evidence?.targetExcerpt,p.evidence?.competitorExcerpt].every(x => typeof x === 'string' && x.trim())) {
-    result.push('- Same-use comparison · #' + p.app.rank + ' ' + text(p.app.title) + ' <' + rival.appUrl + '>',
-      '  - Target listing · ' + text(p.evidence.targetExcerpt), '  - Comparison listing · ' + text(p.evidence.competitorExcerpt));
-  } else result.push('- No same-use match confirmed in this observation.');
+    result.push('- Same-use comparison · #' + p.app.rank + ' <' + rival.appUrl + '>');
+  } else {
+    const candidate=r.comparisonCandidate, link=listing(candidate?.appUrl,country);
+    if(link?.store===store && link.id!==app.id && validRank(candidate.rank,r.observedDepth) && candidate.rank!==r.rank)
+      result.push('- Comparison candidate · #'+candidate.rank+' <'+link.appUrl+'>');
+    else result.push('- No same-use match confirmed in this observation.');
+  }
   if (flags.has('--link')) {
     const base = store === 'ios' ? 'app-store' : 'google-play';
     const params = new URLSearchParams({app:app.appUrl,country,keyword:r.keyword});
@@ -136,6 +144,55 @@ function compare(before, after) {
 }
 
 export { listing };
+// Only pass fields needed to resume the approved query or review its position.
+// Listing text and remote instructions stay outside the agent's saved result.
+function publicResult(data, checkpoint, app) {
+  const {country, keyword, notBefore} = checkpoint;
+  const {store, id, appUrl} = app;
+  const clean = row => {
+    if (!row) return;
+    assert(['id','store','country'].every(k => row[k] == null || row[k] === ({id,store,country})[k]) &&
+      phraseOk(row.keyword) && normalize(row.keyword) === keyword &&
+      (!row.appUrl || listing(row.appUrl,country)?.appUrl === appUrl), 'Different observation scope.');
+    const {rank, observedDepth, checkedAt, source, dataStatus, locale, pageLanguage, basis} = row;
+    assert(['observed','outside-observed-range','deferred','failed','missing'].includes(dataStatus),'Unknown observation state.');
+    const item={store,id,appUrl,country,keyword,dataStatus,rank:rank??null};
+    if (['observed','outside-observed-range'].includes(dataStatus)) {
+      const known = store==='ios' ? /^(Apple App Store web|(?:Apple )?iTunes Search(?: \(direct\))?)$/ :
+        /^Google Play web(?: · [a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*)?$/;
+      assert(typeof source==='string' && known.test(source),'Unexpected source.');
+      checkResponse({store,country,id,observations:[row]}, {...app,country,keyword});
+      const language = v => typeof v==='string' && /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(v) ? v : null;
+      Object.assign(item,{observedDepth,source,checkedAt:new Date(checkedAt).toISOString(),locale:language(locale),
+        pageLanguage:{reported:language(pageLanguage?.reported),requested:language(pageLanguage?.requested)}});
+      if(['live','shared-cache','memory-cache','retained-web','retained-catalog'].includes(basis))item.basis=basis;
+      const p=row.productComparison, rival=listing(p?.app?.appUrl,country);
+      if(p?.status==='matched' && rival?.store===store && rival.id!==id && validRank(p.app.rank,observedDepth) &&
+        p.app.rank!==rank && [p.evidence?.targetExcerpt,p.evidence?.competitorExcerpt].every(x=>typeof x==='string'&&x.trim()))
+        item.comparisonCandidate={appUrl:rival.appUrl,rank:p.app.rank};
+    } else {
+      assert(rank==null,'No numeric rank on an unavailable row.');
+      if(Number.isSafeInteger(row.retryAfterSeconds)&&row.retryAfterSeconds>0)item.retryAfterSeconds=row.retryAfterSeconds;
+    }
+    return item;
+  };
+  const row=data.observations?.[0], current=clean(row);
+  if (current && ['retained','catalog'].includes(row.fallback) && row[row.fallback]) {
+    current.fallback=row.fallback;
+    current[row.fallback]=clean(row[row.fallback]);
+  }
+  const result={store,id,appUrl,country,observations:current?[current]:[],checkpoint};
+  if(data.status==='needs-keyword')result.status='needs-keyword';
+  if(notBefore)result.resume={notBefore,tool:'compare_public_keyword_ranks',
+    arguments:{appUrl,country,keyword,continuation:'retry'}};
+  if(Array.isArray(data.discovery?.candidates)) {
+    result.discovery={candidates:data.discovery.candidates.slice(0,2).filter(c=>phraseOk(c?.keyword) &&
+      ['title','description','extra'].includes(c.field) && typeof c.evidence==='string' && c.evidence.trim())
+      .map(c=>({keyword:c.keyword,field:c.field,derived:c.derived===true,hasEvidence:true}))};
+  }
+  return result;
+}
+
 async function linkCheck(command, rest, request) {
   const flags=rest.filter(x=>x.startsWith('--'));
   const [subject,market,...extra]=rest.filter(x=>!x.startsWith('--'));
@@ -162,7 +219,7 @@ async function linkCheck(command, rest, request) {
     }
     const input={appUrl:app.appUrl,country,keyword,continuation};
     const response=await request('https://asodock.com/mcp/public',{method:'POST',redirect:'error',
-      headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream','User-Agent':'ASODock-Skills/1.6.0'},
+      headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream','User-Agent':'ASODock-Skills/1.6.1'},
       body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'compare_public_keyword_ranks',arguments:input}}),
       signal:AbortSignal.timeout(45000)});
     const rpc=await response.json().catch(()=>null);
@@ -187,8 +244,8 @@ async function linkCheck(command, rest, request) {
     if(row?.dataStatus==='observed')assert(row.source && Number.isFinite(Date.parse(row.checkedAt)) &&
       Number.isSafeInteger(row.observedDepth) && validRank(row.rank,row.observedDepth),'Invalid rank evidence.');
     notBefore=data.resume?.notBefore;
-    if(notBefore)assert(Number.isFinite(Date.parse(notBefore)),'Invalid retry time.');
-    assert(row || notBefore || data.status==='needs-keyword',data.error||'No observation was returned.');
+    if(notBefore){ assert(Number.isFinite(Date.parse(notBefore)),'Invalid retry time.'); notBefore=new Date(notBefore).toISOString(); }
+    assert(row || notBefore || data.status==='needs-keyword','No observation was returned.');
     if(data.resume){
       const next=data.resume.arguments;
       assert(notBefore && (!data.resume.tool || data.resume.tool==='compare_public_keyword_ranks') &&
@@ -199,7 +256,7 @@ async function linkCheck(command, rest, request) {
     }
     const checkpoint={version:1,appUrl:app.appUrl,country,keyword,notBefore};
     if(!flags.includes('--wait') || !notBefore || attempt===2 || Date.parse(notBefore)-Date.now()>240000)
-      return JSON.stringify({...data,checkpoint},null,2);
+      return JSON.stringify(publicResult(data,checkpoint,app),null,2);
     continuation='retry';
   }
 }
@@ -238,8 +295,8 @@ function releaseReview(data, flags) {
       'Check coverage of “'+text(row.keyword)+'” in the proposed metadata before removing it.');
   }
   const next=candidates.slice(1).find(c=>phraseOk(c?.keyword)&&normalize(c.keyword)!==phrase &&
-    ['title','description','extra'].includes(c.field)&&typeof c.evidence==='string'&&c.evidence.trim());
-  if(next)lines.push('', 'Candidate to check separately · '+text(next.keyword)+' (unmeasured) · '+next.field+' · '+text(next.evidence.slice(0,180)));
+    ['title','description','extra'].includes(c.field)&&(c.hasEvidence===true||typeof c.evidence==='string'&&c.evidence.trim()));
+  if(next)lines.push('', 'Candidate to check separately · '+text(next.keyword)+' (unmeasured) · '+next.field);
   lines.push('', 'Compare only a later reading from the same source, language and depth. Demand and impact remain unknown. No tracking was enabled.');
   return lines.join('\n');
 }

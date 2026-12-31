@@ -150,7 +150,7 @@ function summarize(o,app,country,q,kind){
     const rival=listing(p.app?.appUrl,country);
     if(rival&&scopedLink(p.app.appUrl,rival,country)&&rival.store===app.store&&rival.id!==app.id&&valid(p.app.rank)&&p.app.rank!==row.rank&&
        ['targetExcerpt','competitorExcerpt'].every(k=>typeof p.evidence?.[k]==='string'&&p.evidence[k].trim()))
-      row.rival={url:rival.appUrl,rank:p.app.rank,appExcerpt:p.evidence.targetExcerpt.slice(0,260),rivalExcerpt:p.evidence.competitorExcerpt.slice(0,260)};
+      row.rival={url:rival.appUrl,rank:p.app.rank};
   }
   return row;
 }

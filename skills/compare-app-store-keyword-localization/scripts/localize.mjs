@@ -1,5 +1,5 @@
 // Canonical implementation: ichbinhyeok/asodock-cli, localize.mjs.
-// Distributed verbatim with the stdio bridge and the independent localization skill.
+// This skill keeps only app IDs and positions in external result lists.
 import {realpathSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
@@ -43,6 +43,8 @@ async function observation(input, appId, request, signal){
     const {checkedAt,source,basis,searchUrl,observedDepth,leaders,pageLanguage,locale}=row;
     const url=URL.parse(searchUrl), apple=store==='ios';
     const correctSource=typeof source==='string'&&family(source)===(apple?'Apple App Store web':'Google Play web') &&
+      !url?.hash && url?.searchParams.getAll(apple?'term':'q').length===1 &&
+      [...url.searchParams.keys()].every(k=>(apple?['term']:['q','c','hl','gl']).includes(k)) &&
       url?.origin===(apple?'https://apps.apple.com':'https://play.google.com')&&!url.username&&!url.password&&
       (apple?url.pathname==='/'+country.toLowerCase()+'/iphone/search':url.pathname==='/store/search'&&url.searchParams.get('gl')===country)&&
       norm(url.searchParams.get(apple?'term':'q')??'')===norm(keyword);
@@ -54,9 +56,9 @@ async function observation(input, appId, request, signal){
     const rank=leaders.find(x=>x.id===appId)?.rank??null;
     return {...input,rank,status:rank?'observed':leaders.length===observedDepth?'outside-observed-range':'outside-returned-ids',
       conflict:['different-page-language','conflicting-organic-positions'].includes(row.competitionCoverage?.status),
-      checkedAt,source,basis:basis??'unknown',searchUrl,observedDepth,returnedDepth:leaders.length,
+      checkedAt:new Date(checkedAt).toISOString(),source,basis:basis??'unknown',searchUrl:url.href,observedDepth,returnedDepth:leaders.length,
       language:pageLanguage?.reported??null,requestedLanguage:pageLanguage?.requested??locale??null,
-      leaders:leaders.map(({id,title,rank})=>({id,title,rank}))};
+      leaders:leaders.map(({id,rank})=>({id,rank}))};
   }catch(error){
     return pending(error.name==='TimeoutError'?'timeout':signal?.aborted?'cancelled':'lookup-failed');
   }
