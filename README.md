@@ -22,6 +22,19 @@ On December 29, 2026 the two Japanese App Store web top tens shared **one ID**, 
 
 [Review a local export, Fastlane folders or an ASC keyword diff](skills/asodock-release-check/references/import.md) with the standalone release-check skill. Its synthetic examples need no credentials.
 
+## Check an app link and track one keyword with MCP
+
+Try this with the [public ASO MCP server](https://asodock.com/agents) on an agent that supports remote HTTP tools. A public lookup needs no account or API key.
+
+> Check https://play.google.com/store/apps/details?id=org.isoron.uhabits for “habit tracker” on Google Play in the US. Report the position, result depth, source and UTC time. Stop before saving or tracking.
+
+| Goal | Connection | First action |
+| --- | --- | --- |
+| Check my app once | https://asodock.com/mcp/public | Use `compare_public_keyword_ranks` with the public app URL. Include country and keyword when known. |
+| Track it daily | https://asodock.com/mcp/quickstart | Sign in with workspace access. Check existing terms, then approve listing monitoring for a new app before `register_app`. |
+
+[First registration, keyword enrollment and readback](skills/asodock-release-check/references/followup.md#if-the-user-wants-automatic-daily-tracking) use the same private connection. A saved term can still be waiting for its first daily measurement.
+
 ## Recheck a release on days 1, 3 and 7
 
 [Review the release timeline](skills/asodock-release-check/references/followup.md) in Claude Code, Cursor or Gemini CLI. [Install for each client or run the GitHub Actions workflow](docs/release-followup.md). Keep the pre-release snapshot and return with the actual release time. Checkpoints carry the original source, observation time and sample depth.
