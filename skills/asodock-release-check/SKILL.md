@@ -1,9 +1,11 @@
 ---
 name: asodock-release-check
-description: "Review an Astro or Applyra CSV, a Fastlane change or an ASC keyword diff. Check a proposed title, subtitle and keyword field before release and recheck App Store or Google Play ranks 24 hours, 3 days and 7 days after release. Keep different sources, languages and searches separate."
+description: "Check App Store Connect CLI metadata, an asc-aso-audit report, an Astro or Applyra CSV, a Fastlane change or an ASC keyword diff. Check a proposed title, subtitle and keyword field before release and recheck App Store or Google Play ranks 24 hours, 3 days and 7 days after release. Keep different sources, languages and searches separate."
 ---
 
 # Review one listing change
+
+For a project using App Store Connect CLI, check for existing ASODock entries with `asc workflow list`. See the [ASC workflow guide](references/asc-workflow.md) for optional project setup and local audit commands. Ask before installing files. Read the workflow and its hooks before executing anything. Keep public requests separate from offline checks.
 
 1. Read the current and proposed metadata locally. For iOS, combine title, subtitle and keyword field before calling a word missing. If a field is unknown, state what remains to verify. Distinguish a missing exact phrase from a lost word. For a copy-only task, finish here. Never transmit a draft.
 2. Choose one protected phrase the user actually cares about. Record public listing URL, storefront country and exact query. Reuse any matching, dated observation the user supplied. See [the release note example](references/release-review.md).

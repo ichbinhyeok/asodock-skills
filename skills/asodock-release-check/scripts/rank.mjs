@@ -62,12 +62,13 @@ function checkResponse(data, expected) {
   assert(recorded && !['failed','deferred','missing'].includes(r.dataStatus) &&
     typeof r.source === 'string' && r.source.trim() && typeof r.checkedAt === 'string' &&
     Number.isFinite(Date.parse(r.checkedAt)) && Number.isInteger(depth) && depth > 0,
-    'Incomplete observation (' + text(r.dataStatus ?? 'unknown') + '). No rank claim. ' + retryHint(data.retryAfterSeconds ?? r.retryAfterSeconds));
+    'Incomplete observation (' + text(r.dataStatus ?? 'unknown') + '). No rank claim. ' + retryHint(data.retryAfterSeconds,r.retryAfterSeconds));
   return { store, country, app, r, search, outside };
 }
 
-function retryHint(seconds) {
-  return Number.isSafeInteger(Number(seconds)) && Number(seconds)>0 ? 'Retry after ' + seconds + ' seconds.' : '';
+function retryHint(...values) {
+  const seconds = Math.max(0,...values.map(Number).filter(Number.isSafeInteger));
+  return seconds ? 'Retry after ' + seconds + ' seconds.' : '';
 }
 
 function report(view, flags, saved) {
@@ -217,7 +218,7 @@ export async function run(args, request = fetch) {
     method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30_000),redirect:'error'
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok) fail('Lookup unavailable. HTTP ' + response.status + '. ' + retryHint(response.headers.get('retry-after') ?? data?.retryAfterSeconds));
+  if (!response.ok) fail('Lookup unavailable. HTTP ' + response.status + '. ' + retryHint(response.headers.get('retry-after'),data?.retryAfterSeconds));
   const view = checkResponse(data,{...app,country,keyword});
   if (flags.has('--snapshot')) return JSON.stringify(snapshot(view),null,2);
   return flags.has('--json') ? JSON.stringify(data,null,2) : report(view,flags,false);

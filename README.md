@@ -22,6 +22,16 @@ On December 29, 2026 the two Japanese App Store web top tens shared **one ID**, 
 
 [Review a local export, Fastlane folders or an ASC keyword diff](skills/asodock-release-check/references/import.md) with the standalone release-check skill. Its synthetic examples need no credentials.
 
+## App Store Connect CLI integration for ASO audits
+
+[Add ASODock to the project's asc workflow list](skills/asodock-release-check/references/asc-workflow.md). After setup an agent can discover the available checks from the project itself. Keep an existing release workflow intact. This integration runs independently of the upstream skills.
+
+| Task | ASC command after setup |
+| --- | --- |
+| Check a keyword against the name, subtitle and keyword field in an ASC metadata pull | `asc workflow run asodock-aso-audit` |
+| Check a selected Marketing Skills, Appeeky or asc-aso-audit Markdown row locally | `asc workflow run asodock-report` |
+| Preview the separate public lookup without running it | `asc workflow run --dry-run asodock-public-rank` |
+
 ## Check an app link and track one keyword with MCP
 
 Try this with the [public ASO MCP server](https://asodock.com/agents) on an agent that supports remote HTTP tools. A public lookup needs no account or API key.
