@@ -30,7 +30,7 @@ test('no automatic installation or overwrites, even for an existing JSONC workfl
   assert.equal(await readFile(join(root,'.asc/workflow.json'),'utf8'),original);
   const manifest=JSON.parse(await readFile(join(root,'.asc/asodock-workflow.json'),'utf8'));
   assert.deepEqual(manifest,await bridge(['preview'],root));
-  assert.equal(Object.keys(manifest.workflows).length,2);
+  assert.equal(Object.keys(manifest.workflows).length,3);
   assert.doesNotMatch(JSON.stringify(manifest),/daily planner|private|secret|before_all|after_all/);
 });
 test('scoped offline check omits private fields, treats incomplete scope as unknown and validates report rows',async t=>{
@@ -74,4 +74,23 @@ test('one explicit lookup sends only public scope, no lookup for an unapproved o
     id:cfg.appId,store:'ios',country:'US',retryAfterSeconds:0,
     observations:[{keyword:cfg.keyword,dataStatus:'deferred',retryAfterSeconds:180}]
   })),/No rank claim.*180 seconds/);
+});
+
+test('saved evidence is never a current rank and cannot drift across scopes',async t=>{
+  const {root,file}=await setup(t);
+  const sample=JSON.parse(await readFile('skills/asodock-release-check/examples/daily-planner.json'));
+  const lookup=async data=>{
+    await file('.asc/asodock-saved.json',data);
+    return bridge(['saved'],root,()=>assert.fail('unexpected lookup'));
+  };
+  const old=await lookup(sample);
+  assert.equal(old.currentRank,null);
+  assert.equal(old.basis,'saved-only');
+  assert.equal(old.saved.observations[0].rank,1);
+  assert.equal(old.saved.observations[0].productComparison,undefined);
+  const alter=patch=>({...sample,observations:[{...sample.observations[0],...patch}]});
+  assert.equal((await lookup(alter({pageLanguage:{reported:'fr-FR'}}))).pageLanguageComparison,'different');
+  for(const invalid of [{...sample,country:'CA'},{...sample,id:'55555'},alter({keyword:'planner'}),
+      alter({dataStatus:'deferred'}),alter({checkedAt:'2999-01-01T00:00:00Z'}),alter({observedDepth:0})])
+    await assert.rejects(lookup(invalid));
 });

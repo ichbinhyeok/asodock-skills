@@ -30,6 +30,7 @@ On December 29, 2026 the two Japanese App Store web top tens shared **one ID**, 
 | --- | --- |
 | Check a keyword against the name, subtitle and keyword field in an ASC metadata pull | `asc workflow run asodock-aso-audit` |
 | Check a selected Marketing Skills, Appeeky or asc-aso-audit Markdown row locally | `asc workflow run asodock-report` |
+| Read a dated result when a new lookup is unavailable | `asc workflow run asodock-saved-rank` |
 | Preview the separate public lookup without running it | `asc workflow run --dry-run asodock-public-rank` |
 
 ## Check an app link and track one keyword with MCP

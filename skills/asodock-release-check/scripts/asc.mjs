@@ -4,7 +4,7 @@ import {realpathSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {coverage} from './release.mjs';
-import {run} from './rank.mjs';
+import {run,checkResponse,snapshot} from './rank.mjs';
 
 const ensure=(ok,message)=>{ if(!ok) throw Error(message); };
 const helper='.agents/skills/asodock-release-check/scripts/asc.mjs';
@@ -13,6 +13,7 @@ const offline='asodock-aso-audit',online='asodock-public-rank';
 const step=(description,name,args)=>({description,steps:[{name,run:'node '+helper+' '+args}]});
 export const workflows={
   [offline]:step('Check App Store keyword coverage in local ASC metadata and prepare a tracking read. Offline.','coverage','audit'),
+  'asodock-saved-rank':step('Read an earlier rank for this exact app, country and query. Offline. No current position.','saved','saved'),
   [online]:step('Send the approved public iOS app ID, country and keyword to ASODock once. No enrollment.','position','rank --allow-public')
 };
 
@@ -51,9 +52,9 @@ export async function bridge(args,root=process.cwd(),request=fetch){
   const selected=reports?{...workflows,'asodock-report':step(
     'Check a selected keyword in a Marketing Skills, Appeeky or ASC audit table against local fields. Offline.','report','report'
   )}:workflows;
-  ensure(reports||args.length===1&&['report','audit','preview','install','separate'].includes(mode)||
+  ensure(reports||args.length===1&&['saved','report','audit','preview','install','separate'].includes(mode)||
     args.length===2&&mode==='rank'&&flag==='--allow-public',
-    'Use preview, install or separate with optional --reports, audit, report or rank --allow-public. No lookup without explicit approval.');
+    'Use preview, install or separate with optional --reports, audit, report, saved or rank --allow-public. No lookup without explicit approval.');
   if(mode==='preview') return {workflows:selected};
   if(mode==='install'||mode==='separate'){
     await local(root,helper);
@@ -66,9 +67,23 @@ export async function bridge(args,root=process.cwd(),request=fetch){
     return {created:'.asc/'+name,defaultDiscovery:mode==='install'};
   }
   const {appUrl,country,locale,version,keyword}=scope(await json(root,config));
+  if(mode==='saved'){
+    const file=await json(root,'.asc/asodock-saved.json');
+    const view=checkResponse(file);
+    ensure(view.app?.appUrl===appUrl&&view.country===country&&view.r.keyword===keyword,
+      'Saved evidence does not match the exact app, country and keyword.');
+    ensure(Date.parse(view.r.checkedAt)<=Date.now(),'Saved observation is in the future.');
+    const reading=snapshot(view);
+    const page=view.r.pageLanguage?.reported;
+    return {
+      basis:'saved-only', currentRank:null, metadataLocale:locale,
+      pageLanguageComparison:!page?'unknown':page===locale?'same':'different',
+      saved:reading, tracking:'unverified',
+      note:'Historical observation only. Keep the original source, time and depth. The current position is unknown.'
+    };
+  }
   if(mode==='rank'){
-    const snapshot=JSON.parse(await run(['compare',appUrl,country,keyword,'--allow-public','--snapshot'],request));
-    return snapshot;
+    return JSON.parse(await run(['compare',appUrl,country,keyword,'--allow-public','--snapshot'],request));
   }
   if(mode==='report'){
     const file=await local(root,'.asc/asodock-report.md');

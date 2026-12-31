@@ -47,6 +47,10 @@ The optional second workflow also requires an authorized Markdown table in .asc/
 
 For the [ASC ASO audit](https://github.com/rorkai/app-store-connect-cli-skills/tree/main/skills/asc-aso-audit), use the returned privateRead only with an authorized workspace. This is a suggested read, not a completed call. Keep untracked markets unavailable. A single web result cannot fill in tracked history, popularity, keyword difficulty or installs.
 
+## Read an earlier result during a delay
+
+If the user selects an earlier ASODock app snapshot, put a copy at .asc/asodock-saved.json. Run `asc workflow run asodock-saved-rank`. This explicitly selected offline step verifies app, storefront, exact keyword, time and observed depth. It labels the past observation, compares the reported page language with the selected metadata locale, and leaves currentRank null. It cannot prove that a saved position belongs to a particular app version. Never substitute a previous result for a deferred check.
+
 ## One approved public lookup
 
 Run only when the user has approved the exact app, market and term shown by the offline check. Reconfirm the file has not changed. This separate step sends the public app URL, storefront country and keyword to asodock.com. It never uploads metadata, uses Apple credentials, enrolls tracking or modifies a store.
