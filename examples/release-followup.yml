@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ichbinhyeok/asodock-skills
-          ref: 571cf657cfb76abdf48b8ee9121d44f02a3511a4
+          ref: bd49911fa67fcb811aa6f1ec8e34cf210831c32c
           path: tools
           persist-credentials: false
           sparse-checkout: skills/asodock-release-check
