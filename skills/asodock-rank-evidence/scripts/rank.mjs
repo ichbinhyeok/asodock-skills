@@ -107,7 +107,6 @@ function report(view, flags, saved) {
   } else result.push('- No same-use match confirmed in this observation.');
   if (flags.has('--link')) {
     const base = store === 'ios' ? 'app-store' : 'google-play';
-    const sample = ['org.fossify.calendar','1499198946','com.oristats.habitbull','org.isoron.uhabits'].includes(app.id);
     const params = new URLSearchParams({app:app.appUrl,country,keyword:r.keyword});
     result.push('', '[Review this search in ASODock](https://asodock.com/tools/' + base + '-keyword-rank-checker?' + params + ')');
   }
