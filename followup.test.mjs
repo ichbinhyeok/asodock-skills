@@ -61,5 +61,8 @@ test('offline by default, one approved public lookup only when due, no clobber o
   assert.equal(output.next.state,'upcoming');
   assert.ok(!JSON.stringify(output).includes('secret'));
   await assert.rejects(followup(args,request,now),/EEXIST/);
-  assert.deepEqual(JSON.parse(await readFile(dest)),make(24,3));
+  const stored = JSON.parse(await readFile(dest));
+  assert.deepEqual(stored.observations,make(24,3).observations);
+  assert.equal(stored.appUrl,'https://apps.apple.com/us/app/id1499198946');
+  assert.equal(calls,1);
 });

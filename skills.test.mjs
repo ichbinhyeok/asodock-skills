@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 for (const [name,sample,position] of [
   ['asodock-rank-evidence','private-calendar',/#15/],
-  ['asodock-release-check','daily-planner',/#2 Habit Tracker/]
+  ['asodock-release-check','daily-planner',/#2 .*id1438388363>/]
 ]) {
   const cwd=join('skills',name);
   test(name+' includes the evidence and helper inside its own folder',()=>{

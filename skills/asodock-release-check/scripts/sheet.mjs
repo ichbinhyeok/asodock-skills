@@ -78,10 +78,8 @@ export function reviewSheet(rows, allowPublic=false, response) {
     const finish = status => ({...row,asodock:{...out,status}});
     if (state) return finish(state);
     if (row.includeLink===true) {
-      const sample=['1499198946','org.fossify.calendar','org.isoron.uhabits','com.oristats.habitbull'].includes(s.id);
       out.recheckUrl='https://asodock.com/tools/'+(s.store==='ios'?'app-store':'google-play')+
-        '-keyword-rank-checker?app='+encodeURIComponent(s.appUrl)+'&country='+s.country+'&keyword='+encodeURIComponent(s.keyword)+
-        '&utm_source=github&utm_medium=sheet&utm_campaign=rank_review'+(sample?'&sample=1':'');
+        '-keyword-rank-checker?app='+encodeURIComponent(s.appUrl)+'&country='+s.country+'&keyword='+encodeURIComponent(s.keyword);
     }
     const data=saved?row.evidence:response?.body;
     if (live) {

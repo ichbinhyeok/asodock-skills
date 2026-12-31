@@ -66,7 +66,7 @@ export async function followup(args, request = fetch, clock = Date.now) {
   if (!flags.length) return before;
   ensure(before.next?.state==='due','No check due. No request sent.');
   ensure(!existsSync(flags[1]),'EEXIST: choose a new output file. No request sent.');
-  const data = JSON.parse(await run(['compare',before.appUrl,before.country,before.keyword,'--allow-public','--json'],request));
+  const data = JSON.parse(await run(['compare',before.appUrl,before.country,before.keyword,'--allow-public','--snapshot'],request));
   const result = timeline(release,[...snapshots,data],clock());
   ensure(time(data.observations[0].checkedAt) >= time(before.next.opensAt),
     'Observation predates the due window. No result saved. Try later.');

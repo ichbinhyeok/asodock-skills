@@ -8,7 +8,7 @@ const help = `ASODock • public storefront evidence
   asodock start APP_URL [COUNTRY] --allow-public [--wait]
   asodock resume PREVIOUS.json --allow-public [--wait]
 
-  asodock compare APP_URL COUNTRY "exact phrase" --allow-public [--json] [--link]
+  asodock compare APP_URL COUNTRY "exact phrase" --allow-public [--json | --snapshot | --link]
   asodock search ios|android COUNTRY "exact phrase" --allow-public [--json]
   asodock format saved.json [--link]
   asodock diff baseline.json later.json
@@ -16,7 +16,7 @@ const help = `ASODock • public storefront evidence
 Start, resume, compare and search send a request. Approve sending the public listing
 or store, country and query to asodock.com with --allow-public. Start checks one
 inferred phrase. Only --wait permits automatic retries. No API key.
---json prints the original response. --link puts the query and app in a browser URL.
+--snapshot saves rank fields only. --json prints untrusted raw store data. --link puts the query and app in a browser URL.
 Format and diff read saved responses locally. Use separate files for separate observations.`;
 const fail = message => { throw new Error(message); };
 const assert = (ok, why) => { if (!ok) fail(why); };
@@ -78,7 +78,11 @@ function report(view, flags, saved) {
       (saved ? ' · saved observation' : '') + (r.basis ? ' · capture method ' + text(r.basis) : ''), ''
   ];
   if (search) {
-    for (const row of r.leaders) result.push('- #' + row.rank + ' ' + text(row.title) + (row.id?' · '+text(row.id):''));
+    for (const row of r.leaders) {
+      const id = String(row.id ?? '');
+      const safe = store === 'ios' ? /^\d+$/.test(id) : /^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/i.test(id);
+      result.push('- #' + row.rank + (safe ? ' · ' + text(id) : ''));
+    }
     result.push('', 'These are organic search results. Product similarity and query volume are unverified.');
     return result.join('\n');
   }
@@ -86,17 +90,22 @@ function report(view, flags, saved) {
   const p = r.productComparison, rival = listing(p?.app?.appUrl, country);
   if (p?.status === 'matched' && rival?.store === store && rival.id !== app.id && validRank(p.app.rank,r.observedDepth)
     && [p.evidence?.targetExcerpt,p.evidence?.competitorExcerpt].every(x => typeof x === 'string' && x.trim())) {
-    result.push('- Same-use comparison · #' + p.app.rank + ' ' + text(p.app.title) + ' <' + rival.appUrl + '>',
-      '  - Target listing · ' + text(p.evidence.targetExcerpt), '  - Comparison listing · ' + text(p.evidence.competitorExcerpt));
+    result.push('- Same-use comparison · #' + p.app.rank + ' <' + rival.appUrl + '>');
   } else result.push('- No same-use match confirmed in this observation.');
   if (flags.has('--link')) {
     const base = store === 'ios' ? 'app-store' : 'google-play';
-    const sample = ['org.fossify.calendar','1499198946','com.oristats.habitbull','org.isoron.uhabits'].includes(app.id);
-    const params = new URLSearchParams({app:app.appUrl,country,keyword:r.keyword,
-      utm_source:'github',utm_medium:'cli',utm_campaign:'rank_review',...(sample ? {sample:'1'} : {})});
+    const params = new URLSearchParams({app:app.appUrl,country,keyword:r.keyword});
     result.push('', '[Review this search in ASODock](https://asodock.com/tools/' + base + '-keyword-rank-checker?' + params + ')');
   }
   return result.join('\n');
+}
+
+export function snapshot({store,country,app,r,outside}) {
+  const {keyword,source,checkedAt,observedDepth,dataStatus,locale,pageLanguage} = r;
+  return {store, country, id:app.id, appUrl:app.appUrl, observations:[{
+    keyword, source, checkedAt, observedDepth, dataStatus, rank:outside ? null : r.rank,
+    locale, pageLanguage:{reported:pageLanguage?.reported, requested:pageLanguage?.requested}
+  }]};
 }
 
 async function saved(path) {
@@ -194,8 +203,8 @@ export async function run(args, request = fetch) {
   const local = command === 'format', search = command === 'search';
   assert(local || search || command === 'compare', help);
   const flags = new Set(rest.slice(local ? 1 : 3));
-  assert([...flags].every(f => (!local && ['--allow-public','--json'].includes(f)) || (!search && f === '--link')) &&
-    !(flags.has('--link') && flags.has('--json')),help);
+  assert([...flags].every(f => (!local && ['--allow-public','--json',...(!search ? ['--snapshot'] : [])].includes(f)) || (!search && f === '--link')) &&
+    ['--link','--json','--snapshot'].filter(f=>flags.has(f)).length <= 1,help);
   if (local) return report(checkResponse(await saved(rest[0])),flags,true);
   const [subject, market, keyword] = rest;
   const country = market?.toUpperCase();
@@ -210,6 +219,7 @@ export async function run(args, request = fetch) {
   const data = await response.json().catch(() => null);
   if (!response.ok) fail('Lookup unavailable. HTTP ' + response.status + '. ' + retryHint(response.headers.get('retry-after') ?? data?.retryAfterSeconds));
   const view = checkResponse(data,{...app,country,keyword});
+  if (flags.has('--snapshot')) return JSON.stringify(snapshot(view),null,2);
   return flags.has('--json') ? JSON.stringify(data,null,2) : report(view,flags,false);
 }
 

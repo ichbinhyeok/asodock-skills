@@ -22,7 +22,7 @@ The example uses a hypothetical release time. The [release guide](../skills/asod
 
 [Copy this manual workflow](../examples/release-followup.yml) into .github/workflows/release-followup.yml on the default branch of a trusted repository. It reads one search from release-ranks/before.json in that project. Use only snapshots you are happy for anyone with repository and artifact access to read. Use the local command for sensitive searches.
 
-1. Save an approved public comparison from rank.mjs compare with --json to release-ranks/before.json before shipping. Review the file before committing it. Keep private drafts, keys and account exports out of the repository.
+1. Save an approved public comparison from rank.mjs compare with --snapshot to release-ranks/before.json before shipping. Review the file before committing it. Keep private drafts, keys and account exports out of the repository.
 2. Select the workflow on the trusted default branch and enter the actual market release timestamp in UTC. Leave lookup off to read snapshots only. Review the app, market and term in before.json before authorizing a lookup.
 3. Run with lookup enabled when due. At most one request goes to ASODock. Download the results artifact within 14 days. It contains timeline.json and, if newly measured, day1.json, day3.json or day7.json. Keep only the new snapshot alongside before.json in release-ranks for the next run. Check it in yourself after review. Do not rename missed or early observations to fill a gap.
 4. The job has read-only repository permissions. It never commits, posts to a PR, enables billing or triggers a recurring job. An unavailable or stale response fails the lookup step. Retain the original evidence and respect any retry delay.
