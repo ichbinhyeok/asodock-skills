@@ -57,7 +57,7 @@ function checkResponse(data, expected) {
   assert(search || (app?.store === store && app.id === id), 'App ID mismatch.');
   const depth = r.observedDepth;
   const outside = r.dataStatus === 'outside-observed-range';
-  const recorded = search ? r.leaders.every(row => validRank(row.rank, depth)) :
+  const recorded = search ? r.leaders.length>0 && r.leaders.every(row => validRank(row.rank, depth)) :
     outside ? r.rank == null : r.dataStatus === 'observed' && validRank(r.rank,depth);
   assert(recorded && !['failed','deferred','missing'].includes(r.dataStatus) &&
     typeof r.source === 'string' && r.source.trim() && typeof r.checkedAt === 'string' &&
@@ -73,12 +73,12 @@ function retryHint(seconds) {
 function report(view, flags, saved) {
   const { r, country, store, app, outside, search } = view;
   const result = [
-    '### ' + (store === 'ios' ? 'App Store' : 'Google Play') + ' · ' + country + ' · ' + text(r.keyword), '',
+    '### ' + (store === 'ios' ? 'App Store' : 'Google Play') + ' · ' + country + ' · ' + text(r.keyword) + ' · page language ' + text(r.pageLanguage?.reported ?? r.locale ?? 'unknown'), '',
     text(r.source) + ' · ' + text(r.checkedAt) + ' · ' + r.observedDepth + ' results' +
       (saved ? ' · saved observation' : '') + (r.basis ? ' · capture method ' + text(r.basis) : ''), ''
   ];
   if (search) {
-    for (const row of r.leaders) result.push('- #' + row.rank + ' ' + text(row.title));
+    for (const row of r.leaders) result.push('- #' + row.rank + ' ' + text(row.title) + (row.id?' · '+text(row.id):''));
     result.push('', 'These are organic search results. Product similarity and query volume are unverified.');
     return result.join('\n');
   }

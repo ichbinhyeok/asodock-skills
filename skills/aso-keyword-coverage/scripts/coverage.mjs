@@ -6,6 +6,7 @@ import {parseArgs} from 'node:util';
 const usage=[
   'ASO keyword coverage · saved US web results · 2026-12-29 UTC',
   '  aso-coverage --app 1499198946',
+  '  aso-coverage --app org.isoron.uhabits --rival com.oristats.habitbull',
   '  aso-coverage --app org.isoron.uhabits --list tracked.txt --json',
   '  aso-coverage --app 1499198946 --base BASE_SHA --head HEAD_SHA [--fail-review]',
   'Use an iOS number, Android package or US URL and optionally one phrase per line.',
@@ -90,7 +91,7 @@ function custom(file,store,id){
 }
 function report(){
   const text={type:'string'},flag={type:'boolean'};
-  const {values:v}=parseArgs({options:{app:text,list:text,evidence:text,base:text,head:text,metadata:text,'fail-review':flag,json:flag,help:flag}});
+  const {values:v}=parseArgs({options:{app:text,rival:text,list:text,evidence:text,base:text,head:text,metadata:text,'fail-review':flag,json:flag,help:flag}});
   if(v.help||!process.argv.slice(2).length){console.log(usage);return}
   check(!!v.app,'Supply --app. Use --help for examples.');
   const [store,id]=listing(v.app);
@@ -99,11 +100,15 @@ function report(){
   check(!diff||store==='ios','Fastlane comparison is limited to US iOS metadata.');
   const supplied=v.evidence!==undefined;
   const index=supplied?custom(v.evidence,store,id):JSON.parse(readFileSync(new URL('../data/us-web.json',import.meta.url),'utf8'));
+  const rival=v.rival===undefined?undefined:listing(v.rival);
+  check(!rival||(!supplied&&store===rival[0]&&id!==rival[1]),'Use a different public ID from the same store and the bundled snapshot.');
+  const other=rival&&index.positions[store+':'+rival[1]];
   const records=supplied?index.records:index.positions[store+':'+id];
   const source=supplied?index.source:store==='ios'?'Apple App Store web':'Google Play web';
+  const next='Use another app, pass --evidence with a saved US observation, or approve a public search in the browser.';
   if(!records){
-    console.log(v.json?JSON.stringify({status:'outside-sample',store,id,country:'US',date:index.date,rows:[]}):
-      'Outside the US sample. No ranking conclusion. Run a separate lookup for your own query.');
+    console.log(v.json?JSON.stringify({status:'outside-sample',store,id,country:'US',date:index.date,rows:[],next}):
+      'Outside the US sample. No ranking conclusion. '+next);
     process.exitCode=2;return;
   }
   const tracked=list(v.list);
@@ -121,21 +126,30 @@ function report(){
     const checker=store==='ios'?'app-store':'google-play';
     const app=store==='ios'?'https://apps.apple.com/us/app/id'+id:'https://play.google.com/store/apps/details?id='+id+'&gl=US';
     const recheck='https://asodock.com/tools/'+checker+'-keyword-rank-checker?'+new URLSearchParams({app,keyword,country:'US'});
-    return {keyword,rank,depth,utc,state,lost,...(tracked&&{tracked:tracked.has(keyword.toLowerCase())}),...(!supplied&&{recheck})};
+    const match=other?.[keyword];
+    check(!match||(match[1]===depth&&match[2]===utc),'Inconsistent evidence for the same search.');
+    const rivalFields=rival?{rivalRank:match?.[0]??null,rivalStatus:match?'observed':'outside-observed-range'}:{};
+    const searchUrl=store==='ios'?'https://apps.apple.com/us/iphone/search?'+new URLSearchParams({term:keyword}):
+      'https://play.google.com/store/search?'+new URLSearchParams({q:keyword,c:'apps',hl:'en',gl:'US'});
+    return {keyword,rank,depth,utc,state,lost,...rivalFields,...(!supplied&&{searchUrl}),...(tracked&&{tracked:tracked.has(keyword.toLowerCase())}),...(!supplied&&{recheck})};
   }).sort((a,b)=>Number(b.state==='review')-Number(a.state==='review')||a.rank-b.rank||a.keyword.localeCompare(b.keyword,'en'));
   const review=rows.filter(r=>r.state==='review').length;
   const result={status:'snapshot',store,id,source,country:'US',date:index.date,review,rows,
+    basis:supplied?'user-file':'saved-sample',language:supplied?null:store==='ios'?null:'en',
+    ...(rival&&{rival:rival[1],shared:rows.filter(x=>x.rivalRank).length}),...(rows.length<=1&&{next}),
     ...(diff&&{paths:{base:base.used,head:head.used}}),sample:supplied?'user file':'https://asodock.com/reports/us-app-keyword-coverage'};
   if(v.json)console.log(JSON.stringify(result,null,2));
   else{
     console.log('### '+id+' · US · '+source+' · saved '+index.date+'\n');
-    console.log('| Phrase | Position / depth | Observed UTC | Coverage |'+(tracked?' On list |':''));
-    console.log('|---|---:|---|---|'+(tracked?'---|':''));
+    console.log('| Phrase | Position / depth | Observed UTC | Coverage |'+(rival?' '+rival[1]+' |':'')+(tracked?' On list |':''));
+    console.log('|---|---:|---|---|'+(rival?'---:|':'')+(tracked?'---|':''));
     for(const r of rows){
       const label=supplied?r.keyword.replace(/[^\p{L}\p{M}\p{N} ]/gu,c=>'&#'+c.codePointAt(0)+';'):'['+r.keyword+']('+r.recheck+')';
-      console.log('| '+label+' | #'+r.rank+' / '+r.depth+' | '+r.utc+' | '+r.state+(r.lost.length?' · '+r.lost.join(', '):'')+' |'+(tracked?' '+(r.tracked?'yes':'no')+' |':''));
+      console.log('| '+label+' | #'+r.rank+' / '+r.depth+' | '+r.utc+' | '+r.state+(r.lost.length?' · '+r.lost.join(', '):'')+' |'+(rival?' '+(r.rivalRank?'#'+r.rivalRank:'Outside depth')+' |':'')+(tracked?' '+(r.tracked?'yes':'no')+' |':''));
     }
     console.log(supplied?'\nLocal observation file. Keep this report private.':'\nSelected US searches only. Open a phrase to recheck.');
+    if(rival)console.log(result.shared+' shared searches. Positions come from the same result sets. Competitor targeting remains unknown.');
+    if(rows.length<=1)console.log(next);
     console.log('A missing word does not establish a ranking loss.');
     if(diff)console.log('Review '+review+' phrase(s). Compared whole words across title, subtitle and keyword field. Verify the live listing after release.');
   }

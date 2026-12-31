@@ -1,10 +1,22 @@
 # App Store and Google Play keyword ranks in a Fastlane pull request
 
+| Choose a starting point | Run or open |
+| --- | --- |
+| Browser, no install | [Check your app and review phrases](https://asodock.com/tools/keyword-recheck) |
+| Run once, Node.js 22.12+ | `npx --yes github:ichbinhyeok/asodock-cli#v1.4.0 localize sample JP 1499198946` |
+| Choose agent skills | `npx skills add ichbinhyeok/asodock-skills` |
+
+> Which competing apps appear for both “daily planner” and “一日の予定” in Japan? Check my app by ID. Use the saved results only.
+
+On December 29, 2026 the two Japanese App Store web top tens shared **one ID**, 1528015231. Structured (1499198946) was #1 of 11 for the English phrase and absent from 12 local results. Swap in your iOS ID. A missing row says nothing about demand. Recheck the same phrases after release, then choose whether to track them daily.
+
+[Copy a project example](https://github.com/ichbinhyeok/asodock-skills/blob/main/docs/project-recipes.md) · [Install an individual skill](https://github.com/ichbinhyeok/asodock-skills#individual-skills)
+
 ## Add positions to an ASO report you already have
 
 Keep the original scores and recommendations. Add dated storefront evidence for a term you are about to remove. [Supported report formats and field checks](skills/asodock-rank-evidence/references/other-skills.md) include Marketing Skills, Appeeky, ASC CLI, ASOscan, Woody AI and keyword analyzer exports. These are independent file adapters.
 
-Install the combined plugin with the Codex or Claude Code instructions below to connect the public read-only server. Or install just the standalone skill with `npx skills add ichbinhyeok/asodock-skills --skill asodock-rank-evidence`. Node.js 22.12+ can perform the same first lookup from an app link without a connected server.
+The optional combined plugin includes a read-only public MCP connection. The individual skills install as files only. Or install just the standalone skill with `npx skills add ichbinhyeok/asodock-skills --skill asodock-rank-evidence`. Node.js 22.12+ can perform the same first lookup from an app link without a connected server.
 
 > Check one phrase from this public app link. Add the observed position, date, depth and a same-use competitor to my existing audit. Keep the draft local. If the store is busy, save the retry time.
 
@@ -18,15 +30,15 @@ node scripts/evidence.mjs guard 'https://play.google.com/store/apps/details?id=o
 
 The inputs are a sample report, fictional edits and a dated public search. For a new approved lookup run `node scripts/rank.mjs start APP_URL US --allow-public > first.json`. Save stdout as UTF-8. A pending result can be resumed with `node scripts/rank.mjs resume first.json --allow-public > later.json`. Only the public listing and search parameters go to the hosted server. Report matching and wording checks run offline.
 
-Which words can you remove from an iOS subtitle without losing coverage for a search you already rank for? Check the title, subtitle and keyword field together, then attach the saved position, source and date to your review. Three ASODock Agent Skills and a local CLI work without an API key or store login.
+Which words can you remove from an iOS subtitle without losing coverage for a search you already rank for? Check the title, subtitle and keyword field together, then attach the saved position, source and date to your review. Four ASODock Agent Skills and a local CLI work without an API key or store login.
 
 ## Try one listing
 
-With Node.js 22+ and npm, run either command from any project. The first install fetches code and a dated snapshot. The checker itself reads local files.
+With Node.js 22.12+ and npm, run either command from any project. The first install fetches code and a dated snapshot. The checker itself reads local files.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-skills#v1.3.0 --app org.isoron.uhabits
-npx --yes github:ichbinhyeok/asodock-skills#v1.3.0 --app 1499198946 --json
+npx --yes github:ichbinhyeok/asodock-skills#v1.4.0 --app org.isoron.uhabits
+npx --yes github:ichbinhyeok/asodock-skills#v1.4.0 --app 1499198946 --json
 ```
 
 Loop Habit Tracker appeared in two of our 87 US Google Play web searches on December 29, 2026. The app was **#1 of 23** for “habit tracker” and **#3 of 19** for “goal tracker”. Add `--list tracked.txt` with one phrase per line to find which of those two you are missing. Unrelated private lines stay out of the output.
@@ -40,7 +52,7 @@ The included sample covers 87 phrases per store, in the US, on one date. No matc
 In an iOS Git checkout, substitute your listing ID and the full commit hashes. The script checks committed en-US fields with per-file default fallbacks in `fastlane/metadata`. It does not execute PR code, upload drafts or post comments.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-skills#v1.3.0 --app 1499198946 --base BASE_SHA --head HEAD_SHA
+npx --yes github:ichbinhyeok/asodock-skills#v1.4.0 --app 1499198946 --base BASE_SHA --head HEAD_SHA
 ```
 
 | Real review | What happened | Result |
@@ -50,22 +62,39 @@ npx --yes github:ichbinhyeok/asodock-skills#v1.3.0 --app 1499198946 --base BASE_
 
 Both runs use the same historical catalog observation for comparison. No change in installs or rank is inferred. [Replay both checks with exact commits](docs/fastlane-review.md) or [run an advisory check in GitHub Actions](https://github.com/ichbinhyeok/asodock-fastlane-rank-check).
 
-## Install in a coding agent
+## Check a competitor or a new country
 
-**Claude Code** · Run this in Claude Code. It installs from the ASODock repository.
+For US web results only, match a second ID in the **same** searches. Keep unmatched positions unknown. Two apps with the same name can have different IDs. No competitor keyword field is inferred.
 
-```text
-/plugin install aso-review --marketplace ichbinhyeok/asodock-skills
+```sh
+npx --yes github:ichbinhyeok/asodock-skills#v1.4.0 --app org.isoron.uhabits --rival com.oristats.habitbull
+npx --yes github:ichbinhyeok/asodock-skills#v1.4.0 --app 1499198946 --rival 1438388363 --json
 ```
 
-**Codex** · Add the publisher's marketplace, then install the plugin.
+Loop and HabitBull appeared at #1 and #5 of 23 for “habit tracker”, then #3 and #7 of 19 for “goal tracker”. These are different phrases, not changes over time. Use [the localization skill](skills/compare-app-store-keyword-localization/SKILL.md) for Japan, Brazil or an explicitly approved public comparison. [Compare result overlap](https://asodock.com/tools/keyword-overlap) · [Inspect market evidence](https://asodock.com/reports/app-store-keyword-localization)
+
+## Install in a coding agent
+
+Use `npx skills add ichbinhyeok/asodock-skills --list` to inspect names. The command without `--list` lets you select a project and client. Installation places skill files in the selected project. It does not connect an account or run an agent. Set up [public MCP](https://github.com/ichbinhyeok/asodock-mcp) separately only if wanted.
+
+### Optional combined plugin
+
+The plugin includes all four skills and the read-only public ASODock MCP server. Use one of these routes if you also want the server configuration. Public tool calls can send the approved storefront inputs. Keep drafts and account credentials local.
+
+Codex CLI (tested with 0.160.0)
 
 ```sh
 codex plugin marketplace add ichbinhyeok/asodock-skills
 codex plugin add aso-review@asodock
 ```
 
-**Cursor and other skills clients** · Install only the skill you need. For a read-only, live MCP connection, use the [ASODock MCP setup](https://github.com/ichbinhyeok/asodock-mcp).
+Claude Code CLI (tested with 2.1.358)
+
+```sh
+claude plugin install aso-review --marketplace ichbinhyeok/asodock-skills
+```
+
+Restart the client. For a file-only install in Codex, Claude Code or Cursor use the skill selector above. Do not install both variants into the same environment.
 
 Try asking “Which US searches did org.isoron.uhabits appear for in the saved sample? Add the position, depth and date to my report. No live lookups.”
 
@@ -73,11 +102,12 @@ Try asking “Which US searches did org.isoron.uhabits appear for in the saved s
 
 | Task | Install | Example prompt |
 | --- | --- | --- |
-| [Keyword coverage](skills/aso-keyword-coverage/SKILL.md) | `npx --yes skills add ichbinhyeok/asodock-skills --skill aso-keyword-coverage` | Compare my list with searches observed for one package. |
-| [Competitor report](skills/asodock-rank-evidence/SKILL.md) | `npx --yes skills add ichbinhyeok/asodock-skills --skill asodock-rank-evidence` | Add the two observed “private calendar” positions and their listing evidence to my existing US Google Play table. Use only the saved example. |
-| [Subtitle change](skills/asodock-release-check/SKILL.md) | `npx --yes skills add ichbinhyeok/asodock-skills --skill asodock-release-check` | Review “Daily Planner” → “Daily Organizer” using the bundled example. Keep my PR review format. Which word merits a recheck after release? |
+| [Keyword coverage](skills/aso-keyword-coverage/SKILL.md) | `npx skills add ichbinhyeok/asodock-skills --skill aso-keyword-coverage` | Compare my list with searches observed for one package. |
+| [Competitor report](skills/asodock-rank-evidence/SKILL.md) | `npx skills add ichbinhyeok/asodock-skills --skill asodock-rank-evidence` | Add the two observed “private calendar” positions and their listing evidence to my existing US Google Play table. Use only the saved example. |
+| [Keyword localization](skills/compare-app-store-keyword-localization/SKILL.md) | `npx skills add ichbinhyeok/asodock-skills --skill compare-app-store-keyword-localization` | Compare my ID across the saved US and Japan searches. |
+| [Subtitle change](skills/asodock-release-check/SKILL.md) | `npx skills add ichbinhyeok/asodock-skills --skill asodock-release-check` | Review “Daily Planner” → “Daily Organizer” using the bundled example. Keep my PR review format. Which word merits a recheck after release? |
 
-Select the target agent and project in the installer. For a pinned install, clone the `v1.1.0` tag and copy the desired directory from `skills/` into your client's skills folder. Keep its contents together.
+Select the target agent and project in the installer. For a pinned install, clone the `v1.4.0` tag and copy the desired directory from `skills/` into your client's skills folder. Keep its contents together.
 
 ## Try local evidence first
 

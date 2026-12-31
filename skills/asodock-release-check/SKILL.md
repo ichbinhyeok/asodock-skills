@@ -1,13 +1,13 @@
 ---
 name: asodock-release-check
-description: Review App Store and Google Play listing changes before release, identify a disappearing phrase, and compare saved storefront results after an update. Use for metadata reviews and Fastlane subtitle changes.
+description: "Review a proposed title, subtitle and keyword field before release and compare two saved App Store or Google Play rankings after release. Keep different sources, languages and searches separate."
 ---
 
 # Review one listing change
 
 1. Read the current and proposed metadata locally. For iOS, combine title, subtitle and keyword field before calling a word missing. If a field is unknown, state what remains to verify. Distinguish a missing exact phrase from a lost word. For a copy-only task, finish here. Never transmit a draft.
 2. Choose one protected phrase the user actually cares about. Record public listing URL, storefront country and exact query. Reuse any matching, dated observation the user supplied. See [the release note example](references/release-review.md).
-3. If a fresh rank is needed, get authorization to send those three public inputs to ASODock. From this skill directory, use Node.js 22+ and separate arguments. Save the JSON only to an authorized, unused path. Use the Markdown default without redirection if no file is wanted.
+3. If a fresh rank is needed, get authorization to send those three public inputs to ASODock. From this skill directory, use Node.js 22.12+ and separate arguments. Save the JSON only to an authorized, unused path. Use the Markdown default without redirection if no file is wanted.
 
     node scripts/rank.mjs compare APP_URL COUNTRY "EXACT PHRASE" --allow-public --json > before.json
     node scripts/rank.mjs format before.json

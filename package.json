@@ -1,6 +1,6 @@
 {
   "name": "asodock-aso-coverage",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Check App Store and Google Play keyword positions, compare a rival in the same search and review proposed listing changes against dated evidence.",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     "aso-coverage": "./skills/aso-keyword-coverage/scripts/coverage.mjs"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
   },
   "files": [
     "skills/aso-keyword-coverage"

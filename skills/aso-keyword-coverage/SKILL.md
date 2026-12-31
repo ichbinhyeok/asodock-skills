@@ -1,6 +1,6 @@
 ---
 name: aso-keyword-coverage
-description: Find which keywords an iOS or Android app appeared for in a dated US search sample, compare a tracked list, or flag ranked words removed by a Fastlane pull request. Use for App Store optimization (ASO), release checks and Google Play competitor discovery.
+description: "Check App Store and Google Play keyword coverage before a metadata change. Compare an iOS Fastlane diff with dated US search results and flag terms that need a rank recheck. Match a tracked list or compare a competitor by ID offline."
 ---
 
 # Find observed phrases before changing store metadata
@@ -8,11 +8,13 @@ description: Find which keywords an iOS or Android app appeared for in a dated U
 Use the bundled US web snapshot first. It covers 87 selected phrases per store on December 29, 2026 UTC. A blank result means the listing is outside this sample. It does not establish a ranking loss or zero demand.
 
 1. Get the public listing ID or package and market. For a non-US request skip this snapshot. For a current result use the live path below. Do not substitute an app with the same name.
-2. Resolve the absolute path of `scripts/coverage.mjs` relative to this skill. Run Node.js 22 or newer. Pass values as separate arguments. Example from this folder
+2. Resolve the absolute path of `scripts/coverage.mjs` relative to this skill. Run Node.js 22.12+. Pass values as separate arguments. Example from this folder
 
     node scripts/coverage.mjs --app org.isoron.uhabits --json
 
    For a user-provided text list, append `--list /path/to/phrases.txt`. Use one exact phrase per line. Keep raw input and local paths private. Explain which observed phrases were outside that list. If the user supplies a matching US observation file, pass `--evidence /path/to/file.json` to replace the sample. See [the local example](examples/dime.json). Record its actual source and date, which can differ from the sample.
+
+   To check competitor keywords offline, use `--rival SECOND_ID` with the bundled snapshot. Compare the two IDs only in the same search and report shared phrases, positions and timestamps. Never infer private keywords. For a sample, compare org.isoron.uhabits with com.oristats.habitbull.
 
 3. To review an iOS pull request, run the script from the user's Git repository with the full base and head commit IDs. Confirm that the supplied app ID belongs to the listing being reviewed. Use only the commits the user identifies.
 
