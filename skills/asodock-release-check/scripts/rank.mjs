@@ -10,6 +10,7 @@ const help = `ASODock • public storefront evidence
 
   asodock compare APP_URL COUNTRY "exact phrase" --allow-public [--json | --snapshot | --link]
   asodock search ios|android COUNTRY "exact phrase" --allow-public [--json]
+  asodock review first.json [--link]
   asodock format saved.json [--link]
   asodock diff baseline.json later.json
 
@@ -135,9 +136,9 @@ function compare(before, after) {
   assert(before.app && after.app, 'A change review needs two app observations.');
   const a = before.r, b = after.r;
   assert(before.store === after.store && before.country === after.country && before.app.id === after.app.id &&
-    normalize(a.keyword) === normalize(b.keyword) && a.source === b.source && a.locale === b.locale &&
+    normalize(a.keyword) === normalize(b.keyword) && a.source === b.source && a.locale === b.locale && a.observedDepth === b.observedDepth &&
     a.pageLanguage?.reported === b.pageLanguage?.reported && a.pageLanguage?.requested === b.pageLanguage?.requested,
-    'Different app, market, query, language or source. Keep these results separate.');
+    'Different app, market, query, depth, language or source. Keep these results separate.');
   assert(Date.parse(a.checkedAt) < Date.parse(b.checkedAt), 'Use a later observation. A repeated cache entry is not a new check.');
   const delta = a.rank - b.rank;
   const change = before.outside || after.outside ? 'Outside at least one observed result set. No numeric change.' :
@@ -173,7 +174,7 @@ async function linkCheck(command, rest, request) {
     }
     const input={appUrl:app.appUrl,country,keyword,continuation};
     const response=await request('https://asodock.com/mcp/public',{method:'POST',redirect:'error',
-      headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream','User-Agent':'ASODock-Skills/1.5.0'},
+      headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream','User-Agent':'ASODock-Skills/1.6.0'},
       body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'compare_public_keyword_ranks',arguments:input}}),
       signal:AbortSignal.timeout(45000)});
     const rpc=await response.json().catch(()=>null);
@@ -192,6 +193,9 @@ async function linkCheck(command, rest, request) {
       if(row.dataStatus==='outside-observed-range')assert(row.source && Number.isFinite(Date.parse(row.checkedAt)) &&
         Number.isSafeInteger(row.observedDepth) && row.observedDepth>0,'Missing observation depth, source or time.');
     }
+    const language = new URL(app.appUrl).searchParams.get('hl');
+    if(language && ['observed','outside-observed-range'].includes(row?.dataStatus))
+      assert((row.locale ?? row.pageLanguage?.requested)===language,'Response language differs from requested language.');
     if(row?.dataStatus==='observed')assert(row.source && Number.isFinite(Date.parse(row.checkedAt)) &&
       Number.isSafeInteger(row.observedDepth) && validRank(row.rank,row.observedDepth),'Invalid rank evidence.');
     notBefore=data.resume?.notBefore;
@@ -212,10 +216,54 @@ async function linkCheck(command, rest, request) {
   }
 }
 
+function releaseReview(data, flags) {
+  const {store, country, id, observations, discovery, checkpoint} = data ?? {};
+  const row=observations?.[0];
+  assert(Array.isArray(observations) && observations.length===1 && phraseOk(row?.keyword), 'Choose one public observation.');
+  const url=store==='ios'?'https://apps.apple.com/app/id'+id:'https://play.google.com/store/apps/details?id='+id;
+  const app=listing(url,country);
+  assert(app && app.id===id && app.store===store && ['id','store','country'].every(k=>row[k]==null||row[k]===data[k]),'Observation scope mismatch.');
+  const phrase=normalize(row.keyword);
+  for(const v of [data.appUrl,row.appUrl,checkpoint?.appUrl]) {
+    if(v!=null)assert(listing(v,country)?.id===id,'Listing mismatch.');
+  }
+  if(checkpoint)assert(checkpoint.country===country && phraseOk(checkpoint.keyword) && normalize(checkpoint.keyword)===phrase,'Checkpoint mismatch.');
+  const candidates=Array.isArray(discovery?.candidates)?discovery.candidates:[];
+  if(candidates.length)assert(phraseOk(candidates[0]?.keyword)&&normalize(candidates[0].keyword)===phrase,'Discovery mismatch.');
+  const pending=['deferred','missing','failed'].includes(row.dataStatus);
+  const lines=['## Next release review',''];
+  if(pending) {
+    assert(row.rank==null,'Unexpected rank on an unavailable observation.');
+    lines.push('Current position unavailable · '+text(row.dataStatus)+' · '+text(row.keyword)+' · '+store+' · '+id+' · '+country);
+    const retry=data.resume?.notBefore ?? checkpoint?.notBefore;
+    if(retry && Number.isFinite(Date.parse(retry)))lines.push('Retry only after '+new Date(retry).toISOString()+' with approval.');
+  }
+  const record=pending?(['retained','catalog'].includes(row.fallback)?row[row.fallback]:null):row;
+  if(record) {
+    assert(phraseOk(record.keyword) && normalize(record.keyword)===phrase,'Different fallback phrase.');
+    const scope=listing(checkpoint?.appUrl??row.appUrl??data.appUrl??url,country);
+    const language=new URL(scope.appUrl).searchParams.get('hl');
+    if(language)assert((record.locale ?? record.pageLanguage?.requested)===language,'Different observation language.');
+    const view=checkResponse({store,country,id,appUrl:scope.appUrl,observations:[record]});
+    lines.push('',pending?'Historical or separate catalog evidence only. The requested web check is unresolved.':'Dated baseline for this search.',
+      '',report(view,flags,true),'',view.outside?'Review relevance before another check. No rank was measured within this depth.':
+      'Check coverage of “'+text(row.keyword)+'” in the proposed metadata before removing it.');
+  }
+  const next=candidates.slice(1).find(c=>phraseOk(c?.keyword)&&normalize(c.keyword)!==phrase &&
+    ['title','description','extra'].includes(c.field)&&typeof c.evidence==='string'&&c.evidence.trim());
+  if(next)lines.push('', 'Candidate to check separately · '+text(next.keyword)+' (unmeasured) · '+next.field+' · '+text(next.evidence.slice(0,180)));
+  lines.push('', 'Compare only a later reading from the same source, language and depth. Demand and impact remain unknown. No tracking was enabled.');
+  return lines.join('\n');
+}
+
 export async function run(args, request = fetch) {
   if (!args.length || ['-h','--help'].includes(args[0])) return help;
   const [command,...rest] = args;
   if (command === 'start' || command === 'resume') return linkCheck(command,rest,request);
+  if(command==='review'){
+    assert(rest[0] && rest.slice(1).every(f=>f==='--link'),help);
+    return releaseReview(await saved(rest[0]),new Set(rest.slice(1)));
+  }
   if (command === 'diff' && rest.length === 2) return compare(checkResponse(await saved(rest[0])), checkResponse(await saved(rest[1])));
   const local = command === 'format', search = command === 'search';
   assert(local || search || command === 'compare', help);

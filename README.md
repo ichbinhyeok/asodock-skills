@@ -1,5 +1,18 @@
 # ASO skills for App Store and Google Play keyword rank checks
 
+## Turn one public app link into a release review
+
+After approving one public listing and one phrase inferred from it, run the first command in a UTF-8 shell. The second command reads the saved JSON offline. Omit `--link` to keep the search out of browser URLs.
+
+```sh
+npx --yes github:ichbinhyeok/asodock-cli#v1.6.0 start https://apps.apple.com/us/app/id1499198946 --allow-public > first.json
+npx --yes github:ichbinhyeok/asodock-cli#v1.6.0 review first.json --link
+```
+
+For the same check in [Codex](https://asodock.com/integrations/codex), ask the connected agent to call `compare_public_keyword_ranks` with `{"appUrl":"https://apps.apple.com/us/app/id1499198946","country":"US"}`. For local stdio add `confirmPublic: true` after approval. A second listing phrase is an unmeasured candidate. A deferred result may exit with code 2 and still save a checkpoint. Keep any older evidence dated. Retry only after the stated time with permission. Confirm tracking separately.
+
+From the installed asodock-rank-evidence directory, run `node scripts/rank.mjs review first.json` to prepare the same offline review.
+
 Take one keyword from an ASO audit and check where your app and a rival appear in the same search. Keep the original report and draft on your machine. No API key or store account required.
 
 [Check your own app in a browser](https://asodock.com/tools/keyword-recheck?via=repo_skills#check) · [Send one public HTTP request without installing a skill](skills/asodock-rank-evidence/references/one-search.md)
@@ -79,8 +92,8 @@ Which words can you remove from an iOS subtitle without losing coverage for a se
 With Node.js 22.12+ and npm, run either command from any project. The first install fetches code and a dated snapshot. The checker itself reads local files.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-skills#v1.5.0 --app org.isoron.uhabits
-npx --yes github:ichbinhyeok/asodock-skills#v1.5.0 --app 1499198946 --json
+npx --yes github:ichbinhyeok/asodock-skills#v1.6.0 --app org.isoron.uhabits
+npx --yes github:ichbinhyeok/asodock-skills#v1.6.0 --app 1499198946 --json
 ```
 
 Loop Habit Tracker appeared in two of our 87 US Google Play web searches on December 29, 2026. The app was **#1 of 23** for “habit tracker” and **#3 of 19** for “goal tracker”. Add `--list tracked.txt` with one phrase per line to find which of those two you are missing. Unrelated private lines stay out of the output.
@@ -94,7 +107,7 @@ The included sample covers 87 phrases per store, in the US, on one date. No matc
 In an iOS Git checkout, substitute your listing ID and the full commit hashes. The script checks committed en-US fields with per-file default fallbacks in `fastlane/metadata`. It does not execute PR code, upload drafts or post comments.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-skills#v1.5.0 --app 1499198946 --base BASE_SHA --head HEAD_SHA
+npx --yes github:ichbinhyeok/asodock-skills#v1.6.0 --app 1499198946 --base BASE_SHA --head HEAD_SHA
 ```
 
 | Real review | What happened | Result |
@@ -109,8 +122,8 @@ Both runs use the same historical catalog observation for comparison. No change 
 For US web results only, match a second ID in the **same** searches. Keep unmatched positions unknown. Two apps with the same name can have different IDs. No competitor keyword field is inferred.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-skills#v1.5.0 --app org.isoron.uhabits --rival com.oristats.habitbull
-npx --yes github:ichbinhyeok/asodock-skills#v1.5.0 --app 1499198946 --rival 1438388363 --json
+npx --yes github:ichbinhyeok/asodock-skills#v1.6.0 --app org.isoron.uhabits --rival com.oristats.habitbull
+npx --yes github:ichbinhyeok/asodock-skills#v1.6.0 --app 1499198946 --rival 1438388363 --json
 ```
 
 Loop and HabitBull appeared at #1 and #5 of 23 for “habit tracker”, then #3 and #7 of 19 for “goal tracker”. These are different phrases, not changes over time. Use [the localization skill](skills/compare-app-store-keyword-localization/SKILL.md) for Japan, Brazil or an explicitly approved public comparison. [Compare result overlap](https://asodock.com/tools/keyword-overlap?via=repo_skills) · [Inspect market evidence](https://asodock.com/reports/app-store-keyword-localization?via=repo_skills)
@@ -149,7 +162,7 @@ Try asking “Which US searches did org.isoron.uhabits appear for in the saved s
 | [Keyword localization](skills/compare-app-store-keyword-localization/SKILL.md) | `npx skills add ichbinhyeok/asodock-skills --skill compare-app-store-keyword-localization` | Compare my ID across the saved US and Japan searches. |
 | [Subtitle change](skills/asodock-release-check/SKILL.md) | `npx skills add ichbinhyeok/asodock-skills --skill asodock-release-check` | Review “Daily Planner” → “Daily Organizer” using the bundled example. Keep my PR review format. Which word merits a recheck after release? |
 
-Select the target agent and project in the installer. For a pinned install, clone the `v1.5.0` tag and copy the desired directory from `skills/` into your client's skills folder. Keep its contents together.
+Select the target agent and project in the installer. For a pinned install, clone the `v1.6.0` tag and copy the desired directory from `skills/` into your client's skills folder. Keep its contents together.
 
 ## Try local evidence first
 
@@ -175,7 +188,7 @@ The helper sends only the canonical listing, country and phrase with a compariso
 Try the companion CLI with Node.js 22.12+ to compare saved results from Japan.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-cli#v1.5.0 localize sample JP 1499198946
+npx --yes github:ichbinhyeok/asodock-cli#v1.6.0 localize sample JP 1499198946
 ```
 
 > Which competing apps appear for both “daily planner” and “一日の予定” in Japan? Check my app by ID. Use the saved results only.
@@ -184,4 +197,4 @@ On December 29, 2026, the two Japanese App Store web top tens shared **one ID**,
 
 Install all four skills with `npx skills add ichbinhyeok/asodock-skills`. [Copy a project example](docs/project-recipes.md) · [Install an individual skill](#individual-skills)
 
-[Compare listing drafts](https://asodock.com/tools/app-store-metadata-diff?via=repo_skills) · [Check an ASC diff or Fastlane change offline](https://github.com/ichbinhyeok/asodock-cli/blob/v1.5.0/README.md#check-a-report-before-you-ship)
+[Compare listing drafts](https://asodock.com/tools/app-store-metadata-diff?via=repo_skills) · [Check an ASC diff or Fastlane change offline](https://github.com/ichbinhyeok/asodock-cli/blob/v1.6.0/README.md#check-a-report-before-you-ship)

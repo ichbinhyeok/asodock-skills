@@ -16,7 +16,7 @@ The [saved, direct iTunes search](https://github.com/ichbinhyeok/dimeApp/pull/1#
 Use Node.js 22.12 or newer, Git and a new working directory. Fetching these public commits needs a network connection. The comparison itself runs locally. The Git commands read the app history without checking it out or executing app code.
 
 ```sh
-git clone --depth=1 --branch v1.5.0 https://github.com/ichbinhyeok/asodock-skills.git checks
+git clone --depth=1 --branch v1.6.0 https://github.com/ichbinhyeok/asodock-skills.git checks
 git init history
 cd history
 git fetch --depth=1 https://github.com/rafsoh/dimeApp.git 68ae4ca881dde8f01bd2a3bf7d182d4c535dd6a7 c14e2ba02090fdc73a9700294434697464ba2eda

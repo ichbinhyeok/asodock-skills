@@ -27,7 +27,7 @@ Run `node --test` in this checkout. [CLI tests](https://github.com/ichbinhyeok/a
 
 ## Try two Google Play categories
 
-Run these in a checkout or replace the node executable and script path with `npx --yes github:ichbinhyeok/asodock-skills#v1.5.0`. Substitute a public package. The dates and depths are preserved per row.
+Run these in a checkout or replace the node executable and script path with `npx --yes github:ichbinhyeok/asodock-skills#v1.6.0`. Substitute a public package. The dates and depths are preserved per row.
 
 ```sh
 node skills/aso-keyword-coverage/scripts/coverage.mjs --app com.droid4you.application.wallet --rival com.cleevio.spendee

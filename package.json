@@ -1,6 +1,6 @@
 {
   "name": "asodock-aso-coverage",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Check App Store and Google Play keyword positions, compare a rival in the same search and review proposed listing changes against dated evidence.",
   "private": true,
   "type": "module",
