@@ -79,7 +79,7 @@ test('MCP error flag with a deferred observation still preserves the retry time'
   const r=await mock({...saved,observations:[{...a,dataStatus:'deferred',rank:null}],resume:{notBefore:'2027-01-01T00:30:00Z'}},true);
   assert.ok(r.pending);assert.match(r.output,/retry from/);assert.doesNotMatch(r.output,/#1/);
 });
-test('a cached web search is labelled separately',async()=>{
-  const r=await mock({...saved,observations:[{...saved.observations[0],basis:'shared-cache'}]});
+for(const basis of ['shared-cache','memory-cache'])test(basis+' is labelled separately',async()=>{
+  const r=await mock({...saved,observations:[{...saved.observations[0],basis}]});
   assert.match(r.output,/cached web/);
 });

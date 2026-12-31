@@ -124,7 +124,7 @@ function summarize(o,app,country,q,kind){
   const src=app.store==='android'?'Google Play web':kind==='catalog'?'iTunes Search':'Apple App Store web';
   check(o.id===app.id&&o.store===app.store&&o.country===country&&phrase(o.keyword)&&key(o.keyword)===key(q)&&
     (!o.appUrl||scopedLink(o.appUrl,app,country)),'Wrong observation scope.');
-  const row={kind,keyword:q,state:o.dataStatus,...(o.basis==='shared-cache'?{cached:true}:{})};
+  const row={kind,keyword:q,state:o.dataStatus,...(['memory-cache','shared-cache'].includes(o.basis)?{cached:true}:{})};
   if(['failed','deferred','missing'].includes(row.state))return row;
   check(['observed','outside-observed-range'].includes(row.state)&&o.source===src&&
     Number.isSafeInteger(o.observedDepth)&&o.observedDepth>0&&typeof o.checkedAt==='string'&&
@@ -182,7 +182,7 @@ export function render(result){
     const src=r.source?r.source+' · '+r.time:'Unconfirmed';
     const pos=r.depth?(r.rank?'#'+r.rank:'Outside')+' / '+r.depth:r.state+(r.retryAfter?' · retry from '+r.retryAfter:'');
     const rival=r.rival?'[#'+r.rival.rank+']('+r.rival.url+')':'—';
-    lines.push('| '+[safe(r.keyword),r.cached?'cached web':r.kind,src,pos,rival,r.before?r.before+' → '+r.after+(r.review?' · review':''):'—'].join(' | ')+' |');
+    lines.push('| '+[safe(r.keyword),r.cached?'cached '+r.kind:r.kind,src,pos,rival,r.before?r.before+' → '+r.after+(r.review?' · review':''):'—'].join(' | ')+' |');
   }
   if(result.fields)lines.push('','Checked fields: '+result.fields.join(', ')+'. Coverage describes supplied text only. A loss of wording does not predict rank changes.');
   else lines.push('',result.unmeasured+' other scoped phrases have no supplied result. '+result.excludedRows+' rows excluded.');
