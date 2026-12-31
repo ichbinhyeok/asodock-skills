@@ -1,6 +1,6 @@
 # ASO skills for App Store and Google Play keyword rank checks
 
-Check one keyword from your ASO audit before you change a title or subtitle. Compare a rival in the same search and keep the original report private. Use a public app link, country and phrase. No API key or store account is required.
+Verify App Store and Google Play keyword ranks before changing a title or subtitle. Choose one phrase from your ASO audit. Compare a rival in the same search and keep the original report private. Use a public app link, country and phrase. No API key or store account is required.
 
 **No install** · [Send one public HTTP request](skills/asodock-rank-evidence/references/one-search.md) from an agent with HTTP access. A browser-only assistant can [open the keyword checker](https://asodock.com/tools/keyword-recheck?utm_source=github&utm_medium=readme&utm_campaign=rank_review) with you.
 
