@@ -60,3 +60,19 @@ test('offline localization distinguishes regions and phrase variants',()=>{
     assert.ok(result.observations.every(r=>r.basis==='saved-sample'&&r.checkedAt.startsWith('2026-12-29')));
   }
 });
+
+test('release-check works in isolation with both bundled reports and a dry-run diff',()=>{
+  const cwd=join('skills',skills[2]);
+  for (const args of [['sample','astro'],['sample','applyra'],['scripts/examples/applyra.csv','scripts/examples/applyra.json','--asc','scripts/examples/asc-diff.json']]) {
+    const r=JSON.parse(execFileSync(process.execPath,['scripts/release.mjs',...args],{cwd}));
+    assert.equal(r.observations[0].dataStatus,'not-requested');
+    assert.equal(r.observations[0].rank,null);
+    if(args[1]!=='astro') {
+      assert.equal(r.asc,'verified-keyword-diff');
+      assert.equal(r.observations[0].coverage,'lost');
+    }
+  }
+  for (const [,file] of readFileSync(join(cwd,'references/import.md'),'utf8').matchAll(/\]\((?!https:)([^)]+)\)/g)) {
+    assert.ok(statSync(join(cwd,'references',file)).isFile());
+  }
+});

@@ -1,0 +1,16 @@
+{
+  "appId": "123456789",
+  "version": "1.2.3",
+  "dryRun": true,
+  "adds": [],
+  "updates": [
+    {
+      "scope": "version",
+      "locale": "en-US",
+      "version": "1.2.3",
+      "field": "keywords",
+      "from": "daily planner,budget",
+      "to": "calendar,budget"
+    }
+  ]
+}

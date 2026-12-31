@@ -147,7 +147,7 @@ async function linkCheck(command, rest, request) {
     }
     const input={appUrl:app.appUrl,country,keyword,continuation};
     const response=await request('https://asodock.com/mcp/public',{method:'POST',redirect:'error',
-      headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream','User-Agent':'ASODock-Skills/1.3.0'},
+      headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream','User-Agent':'ASODock-Skills/1.5.0'},
       body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'compare_public_keyword_ranks',arguments:input}}),
       signal:AbortSignal.timeout(45000)});
     const rpc=await response.json().catch(()=>null);
@@ -160,11 +160,25 @@ async function linkCheck(command, rest, request) {
     }
     if(data.store||row)assert(data.store===app.store && data.id===app.id && data.country===country,'Listing scope mismatch.');
     if(row)assert(phraseOk(row.keyword) && normalize(row.keyword)===keyword && data.observations.length===1,'Phrase mismatch.');
+    if(row) {
+      for (const key of ['store','country','id']) assert(row[key]==null || row[key]===data[key],'Observation scope mismatch.');
+      if(row.dataStatus!=='observed')assert(row.rank==null,'Unexpected rank for an unavailable row.');
+      if(row.dataStatus==='outside-observed-range')assert(row.source && Number.isFinite(Date.parse(row.checkedAt)) &&
+        Number.isSafeInteger(row.observedDepth) && row.observedDepth>0,'Missing observation depth, source or time.');
+    }
     if(row?.dataStatus==='observed')assert(row.source && Number.isFinite(Date.parse(row.checkedAt)) &&
       Number.isSafeInteger(row.observedDepth) && validRank(row.rank,row.observedDepth),'Invalid rank evidence.');
     notBefore=data.resume?.notBefore;
     if(notBefore)assert(Number.isFinite(Date.parse(notBefore)),'Invalid retry time.');
     assert(row || notBefore || data.status==='needs-keyword',data.error||'No observation was returned.');
+    if(data.resume){
+      const next=data.resume.arguments;
+      assert(notBefore && (!data.resume.tool || data.resume.tool==='compare_public_keyword_ranks') &&
+        (!next || (listing(next.appUrl,country)?.appUrl===app.appUrl && next.country===country &&
+          (next.keyword===keyword || (phraseOk(next.keyword) && normalize(next.keyword)===keyword)) &&
+          next.continuation==='retry' && Object.keys(next).every(k=>['appUrl','country','keyword','continuation'].includes(k)))),
+        'Retry scope mismatch. Keep the original request.');
+    }
     const checkpoint={version:1,appUrl:app.appUrl,country,keyword,notBefore};
     if(!flags.includes('--wait') || !notBefore || attempt===2 || Date.parse(notBefore)-Date.now()>240000)
       return JSON.stringify({...data,checkpoint},null,2);

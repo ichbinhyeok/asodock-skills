@@ -1,6 +1,6 @@
 ---
 name: asodock-release-check
-description: "Review a proposed title, subtitle and keyword field before release and compare two saved App Store or Google Play rankings after release. Keep different sources, languages and searches separate."
+description: "Review an Astro or Applyra CSV, a Fastlane change or an ASC keyword diff. Check a proposed title, subtitle and keyword field before release and compare two saved App Store or Google Play rankings after release. Keep different sources, languages and searches separate."
 ---
 
 # Review one listing change
@@ -19,3 +19,13 @@ description: "Review a proposed title, subtitle and keyword field before release
 Offline example with no API key or network request
 
     node scripts/rank.mjs format examples/daily-planner.json
+
+## Check a local export or ASC dry run
+
+Read [the private file workflow](references/import.md). For a release-notes-only edit skip keyword checks. Use the following offline examples first. Never use a customer report or draft as a remote tool argument. Only send the approved public listing, market and selected terms. Keep the external baseline separate from a new web observation.
+
+    node scripts/release.mjs sample astro
+    node scripts/release.mjs sample applyra
+    node scripts/release.mjs scripts/examples/applyra.csv scripts/examples/applyra.json --asc scripts/examples/asc-diff.json
+
+Before applying an `asc metadata keywords diff`, replace the three files with the selected private inputs and stop after the review. For a saved app-link checkpoint from `rank.mjs start`, wait until `resume.notBefore` and renew permission before `node scripts/rank.mjs resume PREVIOUS.json --allow-public`.

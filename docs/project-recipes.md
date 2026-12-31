@@ -27,7 +27,7 @@ Run `node --test` in this checkout. [CLI tests](https://github.com/ichbinhyeok/a
 
 ## Try two Google Play categories
 
-Run these in a checkout or replace the node executable and script path with `npx --yes github:ichbinhyeok/asodock-skills#v1.4.0`. Substitute a public package. The dates and depths are preserved per row.
+Run these in a checkout or replace the node executable and script path with `npx --yes github:ichbinhyeok/asodock-skills#v1.5.0`. Substitute a public package. The dates and depths are preserved per row.
 
 ```sh
 node skills/aso-keyword-coverage/scripts/coverage.mjs --app com.droid4you.application.wallet --rival com.cleevio.spendee
@@ -53,4 +53,4 @@ node project-review.mjs ios en-US before/ios/fastlane/metadata after/ios/fastlan
 node project-review.mjs android en-US before/android/fastlane/metadata/android after/android/fastlane/metadata/android "habit tracker"
 ```
 
-If fields are missing, supply verified values in the [local draft comparison](https://asodock.com/tools/app-store-metadata-diff) or review the visible listing separately. Never infer a hidden keyword field from public copy. For committed iOS files with default fallbacks, use the [Fastlane check](fastlane-review.md). For a read-only PR summary use [the one-file workflow](https://github.com/ichbinhyeok/asodock-fastlane-rank-check/tree/v1.3.0) with `contents: read`. Leave `allow_public`, `token` and recheck links unset to keep the check offline. Anyone with workflow access can see the summary.
+If fields are missing, supply verified values in the [local draft comparison](https://asodock.com/tools/app-store-metadata-diff) or review the visible listing separately. Never infer a hidden keyword field from public copy. For committed iOS files with default fallbacks, use the [Fastlane check](fastlane-review.md). For a read-only PR summary use [the one-file workflow](https://github.com/ichbinhyeok/asodock-fastlane-rank-check/tree/v1.4.0) with `contents: read`. Leave `allow_public`, `token` and recheck links unset to keep the check offline. Anyone with workflow access can see the summary.

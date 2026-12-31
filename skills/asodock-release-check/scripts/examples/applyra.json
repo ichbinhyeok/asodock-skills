@@ -1,0 +1,21 @@
+{
+  "appId": "123456789",
+  "store": "ios",
+  "country": "US",
+  "language": "en-US",
+  "version": "1.2.3",
+  "protectedKeywords": [
+    "daily planner",
+    "budget"
+  ],
+  "before": {
+    "title": "Example",
+    "subtitle": "Weekly schedule",
+    "keywordField": "daily planner,budget"
+  },
+  "after": {
+    "title": "Example",
+    "subtitle": "Weekly schedule",
+    "keywordField": "calendar,budget"
+  }
+}

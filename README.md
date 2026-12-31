@@ -9,7 +9,7 @@ Verify App Store and Google Play keyword ranks before changing a title or subtit
 | Choose a starting point | Run or open |
 | --- | --- |
 | Browser, no install | [Check your app and review phrases](https://asodock.com/tools/keyword-recheck) |
-| Run once, Node.js 22.12+ | `npx --yes github:ichbinhyeok/asodock-cli#v1.4.0 localize sample JP 1499198946` |
+| Run once, Node.js 22.12+ | `npx --yes github:ichbinhyeok/asodock-cli#v1.5.0 localize sample JP 1499198946` |
 | Choose agent skills | `npx skills add ichbinhyeok/asodock-skills` |
 
 > Which competing apps appear for both “daily planner” and “一日の予定” in Japan? Check my app by ID. Use the saved results only.
@@ -17,6 +17,10 @@ Verify App Store and Google Play keyword ranks before changing a title or subtit
 On December 29, 2026 the two Japanese App Store web top tens shared **one ID**, 1528015231. Structured (1499198946) was #1 of 11 for the English phrase and absent from 12 local results. Swap in your iOS ID. A missing row says nothing about demand. Recheck the same phrases after release, then choose whether to track them daily.
 
 [Copy a project example](https://github.com/ichbinhyeok/asodock-skills/blob/main/docs/project-recipes.md) · [Install an individual skill](https://github.com/ichbinhyeok/asodock-skills#individual-skills)
+
+[Recheck public phrases](https://asodock.com/tools/keyword-recheck) · [Compare listing drafts](https://asodock.com/tools/app-store-metadata-diff) · [Check an ASC diff or Fastlane change offline](https://github.com/ichbinhyeok/asodock-cli/blob/v1.5.0/README.md#check-a-report-before-you-ship)
+
+[Review a local export, Fastlane folders or an ASC keyword diff](skills/asodock-release-check/references/import.md) with the standalone release-check skill. Its synthetic examples need no credentials.
 
 ## Add positions to an ASO report you already have
 
@@ -43,8 +47,8 @@ Which words can you remove from an iOS subtitle without losing coverage for a se
 With Node.js 22.12+ and npm, run either command from any project. The first install fetches code and a dated snapshot. The checker itself reads local files.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-skills#v1.4.0 --app org.isoron.uhabits
-npx --yes github:ichbinhyeok/asodock-skills#v1.4.0 --app 1499198946 --json
+npx --yes github:ichbinhyeok/asodock-skills#v1.5.0 --app org.isoron.uhabits
+npx --yes github:ichbinhyeok/asodock-skills#v1.5.0 --app 1499198946 --json
 ```
 
 Loop Habit Tracker appeared in two of our 87 US Google Play web searches on December 29, 2026. The app was **#1 of 23** for “habit tracker” and **#3 of 19** for “goal tracker”. Add `--list tracked.txt` with one phrase per line to find which of those two you are missing. Unrelated private lines stay out of the output.
@@ -58,7 +62,7 @@ The included sample covers 87 phrases per store, in the US, on one date. No matc
 In an iOS Git checkout, substitute your listing ID and the full commit hashes. The script checks committed en-US fields with per-file default fallbacks in `fastlane/metadata`. It does not execute PR code, upload drafts or post comments.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-skills#v1.4.0 --app 1499198946 --base BASE_SHA --head HEAD_SHA
+npx --yes github:ichbinhyeok/asodock-skills#v1.5.0 --app 1499198946 --base BASE_SHA --head HEAD_SHA
 ```
 
 | Real review | What happened | Result |
@@ -73,8 +77,8 @@ Both runs use the same historical catalog observation for comparison. No change 
 For US web results only, match a second ID in the **same** searches. Keep unmatched positions unknown. Two apps with the same name can have different IDs. No competitor keyword field is inferred.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-skills#v1.4.0 --app org.isoron.uhabits --rival com.oristats.habitbull
-npx --yes github:ichbinhyeok/asodock-skills#v1.4.0 --app 1499198946 --rival 1438388363 --json
+npx --yes github:ichbinhyeok/asodock-skills#v1.5.0 --app org.isoron.uhabits --rival com.oristats.habitbull
+npx --yes github:ichbinhyeok/asodock-skills#v1.5.0 --app 1499198946 --rival 1438388363 --json
 ```
 
 Loop and HabitBull appeared at #1 and #5 of 23 for “habit tracker”, then #3 and #7 of 19 for “goal tracker”. These are different phrases, not changes over time. Use [the localization skill](skills/compare-app-store-keyword-localization/SKILL.md) for Japan, Brazil or an explicitly approved public comparison. [Compare result overlap](https://asodock.com/tools/keyword-overlap) · [Inspect market evidence](https://asodock.com/reports/app-store-keyword-localization)
@@ -113,7 +117,7 @@ Try asking “Which US searches did org.isoron.uhabits appear for in the saved s
 | [Keyword localization](skills/compare-app-store-keyword-localization/SKILL.md) | `npx skills add ichbinhyeok/asodock-skills --skill compare-app-store-keyword-localization` | Compare my ID across the saved US and Japan searches. |
 | [Subtitle change](skills/asodock-release-check/SKILL.md) | `npx skills add ichbinhyeok/asodock-skills --skill asodock-release-check` | Review “Daily Planner” → “Daily Organizer” using the bundled example. Keep my PR review format. Which word merits a recheck after release? |
 
-Select the target agent and project in the installer. For a pinned install, clone the `v1.4.0` tag and copy the desired directory from `skills/` into your client's skills folder. Keep its contents together.
+Select the target agent and project in the installer. For a pinned install, clone the `v1.5.0` tag and copy the desired directory from `skills/` into your client's skills folder. Keep its contents together.
 
 ## Try local evidence first
 
