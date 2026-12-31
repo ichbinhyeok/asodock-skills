@@ -1,4 +1,10 @@
-# App Store and Google Play keyword ranks in a Fastlane pull request
+# ASO skills for App Store and Google Play keyword rank checks
+
+Check one keyword from your ASO audit before you change a title or subtitle. Compare a rival in the same search and keep the original report private. Use a public app link, country and phrase. No API key or store account is required.
+
+**No install** · [Send one public HTTP request](skills/asodock-rank-evidence/references/one-search.md) from an agent with HTTP access. A browser-only assistant can [open the keyword checker](https://asodock.com/tools/keyword-recheck?utm_source=github&utm_medium=readme&utm_campaign=rank_review) with you.
+
+**Already have a report?** Check a row from Marketing Skills' Keyword Suggestions, an Appeeky competitor table or an ASC CLI audit. [Preview and check one row locally](skills/asodock-rank-evidence/references/one-search.md#check-a-report-row) before a Fastlane pull request. These are independent integrations. Your other skills keep their own data providers.
 
 | Choose a starting point | Run or open |
 | --- | --- |
