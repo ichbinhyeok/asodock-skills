@@ -120,7 +120,7 @@ function compare(before, after) {
     change + ' These observations cannot establish what caused a change.'].join('\n\n');
 }
 
-export { listing };
+export { listing, saved, checkResponse, compare };
 async function linkCheck(command, rest, request) {
   const flags=rest.filter(x=>x.startsWith('--'));
   const [subject,market,...extra]=rest.filter(x=>!x.startsWith('--'));

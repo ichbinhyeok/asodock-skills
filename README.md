@@ -22,6 +22,14 @@ On December 29, 2026 the two Japanese App Store web top tens shared **one ID**, 
 
 [Review a local export, Fastlane folders or an ASC keyword diff](skills/asodock-release-check/references/import.md) with the standalone release-check skill. Its synthetic examples need no credentials.
 
+## Recheck a release on days 1, 3 and 7
+
+[Review the release timeline](skills/asodock-release-check/references/followup.md) in Claude Code, Cursor or Gemini CLI. Keep the pre-release snapshot and return with the actual release time. Checkpoints carry the original source, observation time and sample depth.
+
+    npx skills add ichbinhyeok/asodock-skills --skill asodock-release-check --agent claude-code cursor gemini-cli --copy
+
+> Check the term we protected in this release. Read the saved snapshots first. Show missed checks and the next UTC time. Ask before sending the public search or enabling daily tracking.
+
 ## Add positions to an ASO report you already have
 
 Keep the original scores and recommendations. Add dated storefront evidence for a term you are about to remove. [Supported report formats and field checks](skills/asodock-rank-evidence/references/other-skills.md) include Marketing Skills, Appeeky, ASC CLI, ASOscan, Woody AI and keyword analyzer exports. These are independent file adapters.
