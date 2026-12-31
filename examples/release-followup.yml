@@ -1,0 +1,65 @@
+name: Review one ASODock release
+on:
+  workflow_dispatch:
+    inputs:
+      release_utc:
+        description: 'Store release in UTC (YYYY-MM-DDTHH:MM:SSZ)'
+        type: string
+        required: true
+      lookup:
+        description: 'Send the public app URL, market and phrase in before.json to ASODock if due'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          persist-credentials: false
+          sparse-checkout: release-ranks
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ichbinhyeok/asodock-skills
+          ref: 571cf657cfb76abdf48b8ee9121d44f02a3511a4
+          path: tools
+          persist-credentials: false
+          sparse-checkout: skills/asodock-release-check
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check the current window
+        shell: bash
+        env:
+          RELEASE_UTC: ${{ inputs.release_utc }}
+          LOOKUP: ${{ inputs.lookup }}
+        run: |
+          set -euo pipefail
+          helper=tools/skills/asodock-release-check/scripts/followup.mjs
+          dir=project/release-ranks
+          [[ -d "$dir" && ! -L "$dir" && -f "$dir/before.json" ]]
+          files=()
+          for name in before day1 day3 day7; do
+            path="$dir/$name.json"
+            [[ ! -L "$path" ]] || exit 1
+            if [[ -f "$path" ]]; then files+=("$path"); fi
+          done
+          mkdir results
+          node "$helper" "$RELEASE_UTC" "${files[@]}" > results/timeline.json
+          due=$(node -p "require('./results/timeline.json').windows.find(w=>w.state==='due')?.hours || 0")
+          if [[ "$LOOKUP" == true && "$due" != 0 ]]; then
+            node "$helper" "$RELEASE_UTC" "${files[@]}" --check "results/day$((due/24)).json" --allow-public > results/timeline.json
+          fi
+          node -e "for(const w of require('./results/timeline.json').windows) console.log(w.hours+' h • '+w.state+' • '+w.opensAt)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-ranks-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results/*.json
+          if-no-files-found: error
+          retention-days: 14

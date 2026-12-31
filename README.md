@@ -24,7 +24,7 @@ On December 29, 2026 the two Japanese App Store web top tens shared **one ID**, 
 
 ## Recheck a release on days 1, 3 and 7
 
-[Review the release timeline](skills/asodock-release-check/references/followup.md) in Claude Code, Cursor or Gemini CLI. Keep the pre-release snapshot and return with the actual release time. Checkpoints carry the original source, observation time and sample depth.
+[Review the release timeline](skills/asodock-release-check/references/followup.md) in Claude Code, Cursor or Gemini CLI. [Install for each client or run the GitHub Actions workflow](docs/release-followup.md). Keep the pre-release snapshot and return with the actual release time. Checkpoints carry the original source, observation time and sample depth.
 
     npx skills add ichbinhyeok/asodock-skills --skill asodock-release-check --agent claude-code cursor gemini-cli --copy
 
