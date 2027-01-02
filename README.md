@@ -1,5 +1,13 @@
 # ASO skills for App Store and Google Play keyword rank checks
 
+## Protect ranked terms before publishing a listing edit
+
+With the public MCP connected, try this prompt for a public iOS app you approve.
+
+> Use find_saved_app_keywords with store ios, country GB, appId 6443918070 and searchSource native. From the observed results, list up to five phrases worth checking before a title edit. Include each rank, observation time, language, depth and recheckUrl. If the archive has no matching evidence, report its coverage. Keep draft metadata local.
+
+Use the same [CLI baseline](https://github.com/ichbinhyeok/asodock-cli#check-terms-before-editing-a-title-or-subtitle) as evidence for a local Fastlane or metadata comparison. To monitor selected terms, [open the tracker](https://asodock.com/tools/rank-tracker), use the same app and storefront, and confirm the phrases to track.
+
 ## Turn one public app link into a release review
 
 After approving one public listing and one phrase inferred from it, run the first command in a UTF-8 shell. The second command reads the saved JSON offline. Omit `--link` to keep the search out of browser URLs.
